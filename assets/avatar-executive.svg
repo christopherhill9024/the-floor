@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>avatar-executive</title>
+<desc>Orb avatar. Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
+<defs>
+<radialGradient id="executive-body" cx=".36" cy=".3" r=".85" fx=".3" fy=".24"><stop offset="0" stop-color="#d2b68e"/><stop offset=".42" stop-color="#b07c36"/><stop offset="1" stop-color="#574123"/></radialGradient>
+<radialGradient id="executive-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".75"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".35"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient>
+<radialGradient id="executive-sock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2d241a"/><stop offset="1" stop-color="#1c1916"/></radialGradient>
+<filter id="executive-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+
+</defs>
+<g>
+<g id="shadow"><ellipse cx="64" cy="118" rx="29" ry="7.5" fill="url(#executive-shd)"/></g>
+<g id="ring-back"><path d="M28,84 A36,9 0 0 1 100,84" fill="none" stroke="#dab787" stroke-width="3.6" stroke-linecap="round" stroke-opacity=".75"/></g>
+<g id="shell"><circle cx="64" cy="76" r="32" fill="url(#executive-body)"/>
+<ellipse cx="50" cy="59" rx="10" ry="5.5" transform="rotate(-32 50 59)" fill="#f4efe6" fill-opacity=".42" filter="url(#executive-soft)"/>
+<path d="M88,94 A32,32 0 0 1 48,105" fill="none" stroke="#f4efe6" stroke-opacity=".18" stroke-width="2.4" stroke-linecap="round"/></g>
+<g id="face"><ellipse cx="53.5" cy="74" rx="4.2" ry="5.8" fill="#1c1916"/><ellipse cx="74.5" cy="74" rx="4.2" ry="5.8" fill="#1c1916"/>
+<circle cx="54.8" cy="72" r="1.3" fill="#f4efe6" fill-opacity=".85"/><circle cx="75.8" cy="72" r="1.3" fill="#f4efe6" fill-opacity=".85"/>
+<path d="M58.5,83 Q64,87.5 69.5,83" fill="none" stroke="#1c1916" stroke-width="2.2" stroke-linecap="round"/></g>
+<g id="ring-front"><path d="M28,84 A36,9 0 0 0 100,84" fill="none" stroke="#dab787" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M32,87 A33,8 0 0 0 96,87" fill="none" stroke="#f4efe6" stroke-opacity=".28" stroke-width="1"/></g>
+<g id="status-socket"><circle cx="87" cy="54" r="8.6" fill="#c4893a"/><circle cx="87" cy="54" r="8.6" fill="none" stroke="#d2a86e" stroke-width=".8" stroke-opacity=".7"/><circle cx="87" cy="54" r="6.6" fill="url(#executive-sock)"/></g>
+<g id="accessory"><defs><linearGradient id="executive-crw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dec199"/><stop offset="1" stop-color="#c4893a"/></linearGradient></defs>
+<path d="M45,50 Q64,42 83,50 L86,36 L75,43 L64,28 L53,43 L42,36 Z" fill="url(#executive-crw)" stroke="#705128" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M45,50 Q64,42 83,50" fill="none" stroke="#f4efe6" stroke-opacity=".55" stroke-width="1.6"/>
+<circle cx="64" cy="28" r="3.2" fill="#5e7a66" stroke="#705128" stroke-width="1"/><circle cx="42" cy="36" r="2.4" fill="#dec199" stroke="#705128" stroke-width=".8"/><circle cx="86" cy="36" r="2.4" fill="#dec199" stroke="#705128" stroke-width=".8"/></g>
+</g>
+</svg>

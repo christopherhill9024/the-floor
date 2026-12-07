@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<title>status-resting</title>
+<defs>
+<radialGradient id="resting-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#684b26" stop-opacity="0.18"/><stop offset=".45" stop-color="#684b26" stop-opacity="0.07"/><stop offset="1" stop-color="#684b26" stop-opacity="0"/></radialGradient>
+<radialGradient id="resting-core" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a7957c"/><stop offset=".55" stop-color="#684b26"/><stop offset="1" stop-color="#553e22"/></radialGradient>
+</defs>
+<circle id="halo-ring" cx="12" cy="12" r="12" fill="url(#resting-halo)"/>
+<circle id="dot" cx="12" cy="12" r="5" fill="url(#resting-core)" stroke="#42321e" stroke-width=".8"/>
+<circle cx="10.4" cy="10.4" r="1.4" fill="#f4efe6" fill-opacity="0.35"/>
+</svg>

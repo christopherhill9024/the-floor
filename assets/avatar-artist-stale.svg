@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>avatar-artist-stale</title>
+<desc>Orb avatar. Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
+<defs>
+<radialGradient id="artist-stale-body" cx=".36" cy=".3" r=".85" fx=".3" fy=".24"><stop offset="0" stop-color="#c3c2c1"/><stop offset=".42" stop-color="#d0d0ce"/><stop offset="1" stop-color="#585757"/></radialGradient>
+<radialGradient id="artist-stale-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".75"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".35"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient>
+<radialGradient id="artist-stale-sock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#252423"/><stop offset="1" stop-color="#1a1a19"/></radialGradient>
+<filter id="artist-stale-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+
+</defs>
+<g opacity=".78">
+<g id="shadow"><ellipse cx="64" cy="118" rx="29" ry="7.5" fill="url(#artist-stale-shd)"/></g>
+<g id="ring-back"><path d="M28,84 A36,9 0 0 1 100,84" fill="none" stroke="#857f78" stroke-width="3.6" stroke-linecap="round" stroke-opacity=".75"/></g>
+<g id="shell"><circle cx="64" cy="76" r="32" fill="url(#artist-stale-body)"/>
+<ellipse cx="50" cy="59" rx="10" ry="5.5" transform="rotate(-32 50 59)" fill="#d0d0ce" fill-opacity=".42" filter="url(#artist-stale-soft)"/>
+<path d="M88,94 A32,32 0 0 1 48,105" fill="none" stroke="#d0d0ce" stroke-opacity=".18" stroke-width="2.4" stroke-linecap="round"/></g>
+<g id="face"><ellipse cx="53.5" cy="74" rx="4.2" ry="5.8" fill="#1a1a19"/><ellipse cx="74.5" cy="74" rx="4.2" ry="5.8" fill="#1a1a19"/>
+<circle cx="54.8" cy="72" r="1.3" fill="#d0d0ce" fill-opacity=".85"/><circle cx="75.8" cy="72" r="1.3" fill="#d0d0ce" fill-opacity=".85"/>
+<path d="M58.5,83 Q64,87.5 69.5,83" fill="none" stroke="#1a1a19" stroke-width="2.2" stroke-linecap="round"/></g>
+<g id="ring-front"><path d="M28,84 A36,9 0 0 0 100,84" fill="none" stroke="#857f78" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M32,87 A33,8 0 0 0 96,87" fill="none" stroke="#d0d0ce" stroke-opacity=".28" stroke-width="1"/></g>
+<g id="status-socket"><circle cx="87" cy="54" r="8.6" fill="#857f78"/><circle cx="87" cy="54" r="8.6" fill="none" stroke="#9b9792" stroke-width=".8" stroke-opacity=".7"/><circle cx="87" cy="54" r="6.6" fill="url(#artist-stale-sock)"/></g>
+<g id="accessory"><g transform="rotate(24 64 48)">
+<rect x="60.5" y="26" width="7" height="22" rx="3.5" fill="#4c4c4b" stroke="#1a1a19" stroke-width="1"/>
+<rect x="59.5" y="19" width="9" height="9" rx="1.5" fill="#857f78" stroke="#504d48" stroke-width="1"/><path d="M60,22 H68 M60,25 H68" stroke="#504d48" stroke-width=".8"/>
+<path d="M60,19 Q58,8 64,2 Q70,8 68,19 Z" fill="#d0d0ce" stroke="#504d48" stroke-width="1"/>
+<path d="M60.6,11 Q64,6 67.4,11 Q66,3.5 64,2 Q62,3.5 60.6,11Z" fill="#616361"/></g></g>
+</g>
+</svg>

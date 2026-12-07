@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>avatar-grok-bot-stale</title>
+<desc>Orb avatar. Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
+<defs>
+<radialGradient id="grok-bot-stale-body" cx=".36" cy=".3" r=".85" fx=".3" fy=".24"><stop offset="0" stop-color="#949392"/><stop offset=".42" stop-color="#636261"/><stop offset="1" stop-color="#323231"/></radialGradient>
+<radialGradient id="grok-bot-stale-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".75"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".35"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient>
+<radialGradient id="grok-bot-stale-sock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#252423"/><stop offset="1" stop-color="#1a1a19"/></radialGradient>
+<filter id="grok-bot-stale-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+
+</defs>
+<g opacity=".78">
+<g id="shadow"><ellipse cx="64" cy="118" rx="29" ry="7.5" fill="url(#grok-bot-stale-shd)"/></g>
+<g id="ring-back"><path d="M28,84 A36,9 0 0 1 100,84" fill="none" stroke="#857f78" stroke-width="3.6" stroke-linecap="round" stroke-opacity=".75"/></g>
+<g id="shell"><circle cx="64" cy="76" r="32" fill="url(#grok-bot-stale-body)"/>
+<ellipse cx="50" cy="59" rx="10" ry="5.5" transform="rotate(-32 50 59)" fill="#d0d0ce" fill-opacity=".42" filter="url(#grok-bot-stale-soft)"/>
+<path d="M88,94 A32,32 0 0 1 48,105" fill="none" stroke="#d0d0ce" stroke-opacity=".18" stroke-width="2.4" stroke-linecap="round"/></g>
+<g id="face"><ellipse cx="53.5" cy="74" rx="4.2" ry="5.8" fill="#d0d0ce"/><ellipse cx="74.5" cy="74" rx="4.2" ry="5.8" fill="#d0d0ce"/>
+<circle cx="54.8" cy="72" r="1.3" fill="#1a1a19" fill-opacity=".85"/><circle cx="75.8" cy="72" r="1.3" fill="#1a1a19" fill-opacity=".85"/>
+<path d="M58.5,83 Q64,87.5 69.5,83" fill="none" stroke="#d0d0ce" stroke-width="2.2" stroke-linecap="round"/></g>
+<g id="ring-front"><path d="M28,84 A36,9 0 0 0 100,84" fill="none" stroke="#857f78" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M32,87 A33,8 0 0 0 96,87" fill="none" stroke="#d0d0ce" stroke-opacity=".28" stroke-width="1"/></g>
+<g id="status-socket"><circle cx="87" cy="54" r="8.6" fill="#857f78"/><circle cx="87" cy="54" r="8.6" fill="none" stroke="#9b9792" stroke-width=".8" stroke-opacity=".7"/><circle cx="87" cy="54" r="6.6" fill="url(#grok-bot-stale-sock)"/></g>
+<g id="accessory"><defs><radialGradient id="grok-bot-stale-ant" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#989997"/><stop offset="1" stop-color="#545553"/></radialGradient></defs>
+<ellipse cx="64" cy="46" rx="9" ry="3.4" fill="#504d48"/><ellipse cx="64" cy="45" rx="8" ry="3" fill="#857f78"/>
+<path d="M64,44 L64,17" fill="none" stroke="#504d48" stroke-width="4" stroke-linecap="round"/>
+<path d="M64,44 L64,17" fill="none" stroke="#857f78" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M54,13 A14,14 0 0 0 54,29" fill="none" stroke="#616361" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".9" transform="translate(0 -3)"/>
+<path d="M74,13 A14,14 0 0 1 74,29" fill="none" stroke="#616361" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".9" transform="translate(0 -3)"/>
+<path d="M49,10 A20,20 0 0 0 49,32" fill="none" stroke="#616361" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".5" transform="translate(0 -3)"/>
+<path d="M79,10 A20,20 0 0 1 79,32" fill="none" stroke="#616361" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".5" transform="translate(0 -3)"/>
+<circle cx="64" cy="15" r="6" fill="url(#grok-bot-stale-ant)" stroke="#504d48" stroke-width="1.2"/><circle cx="62" cy="13" r="1.8" fill="#d0d0ce" fill-opacity=".8"/></g>
+</g>
+</svg>

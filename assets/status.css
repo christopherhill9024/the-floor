@@ -1,0 +1,68 @@
+/* The Floor - status lights, avatar motion and the stale state.
+   Palette (locked): Night ink #1c1916, Paper #f4efe6, Brass #c4893a, Sage #5e7a66.
+   Orange #d9772b is ONLY for "waiting on Christopher". Brick red #a8483a is the error colour. */
+:root{
+  --floor-ink:#1c1916; --floor-paper:#f4efe6; --floor-brass:#c4893a; --floor-sage:#5e7a66;
+  --floor-orange:#d9772b;      /* waiting on Christopher */
+  --floor-error:#a8483a;       /* error */
+  --floor-rest:#6e5429;        /* resting: dim brass */
+}
+
+/* ---------- status light: 24x24, centre it on the avatar's status socket (87,54 in a 128px avatar) ---------- */
+.status-light{
+  position:absolute; width:24px; height:24px; pointer-events:none;
+  background:center/contain no-repeat; transform-origin:50% 50%;
+}
+.status-light--working{ background-image:url("status-working.svg"); }
+.status-light--waiting{ background-image:url("status-waiting.svg"); }
+.status-light--error  { background-image:url("status-error.svg");   }
+.status-light--resting{ background-image:url("status-resting.svg"); }
+
+/* gentle pulse: working = slow sage breathing, waiting = a little quicker so it draws the eye */
+@keyframes floor-pulse-working{
+  0%,100%{ transform:scale(1);    opacity:.88; }
+  50%    { transform:scale(1.22); opacity:1;   }
+}
+@keyframes floor-pulse-waiting{
+  0%,100%{ transform:scale(1);    opacity:.8; }
+  50%    { transform:scale(1.32); opacity:1;  }
+}
+.status-light--working{ animation:floor-pulse-working 2.8s ease-in-out infinite; }
+.status-light--waiting{ animation:floor-pulse-waiting 1.6s ease-in-out infinite; }
+/* error and resting stay still on purpose */
+
+/* ---------- pure-CSS dot, if you would rather not load images ---------- */
+.status-dot{
+  --c:var(--floor-sage);
+  position:absolute; width:24px; height:24px; border-radius:50%;
+  background:radial-gradient(circle closest-side, color-mix(in srgb,var(--c) 55%,transparent) 0, color-mix(in srgb,var(--c) 22%,transparent) 45%, transparent 100%);
+}
+.status-dot::before{
+  content:""; position:absolute; left:7px; top:7px; width:10px; height:10px; border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, color-mix(in srgb,var(--c) 45%,#f4efe6) 0, var(--c) 55%, color-mix(in srgb,var(--c) 75%,#1c1916) 100%);
+  box-shadow:0 0 0 .8px color-mix(in srgb,var(--c) 50%,#1c1916);
+}
+.status-dot--working{ --c:var(--floor-sage);   animation:floor-pulse-working 2.8s ease-in-out infinite; }
+.status-dot--waiting{ --c:var(--floor-orange); animation:floor-pulse-waiting 1.6s ease-in-out infinite; }
+.status-dot--error  { --c:var(--floor-error); }
+.status-dot--resting{ --c:var(--floor-rest); opacity:.7; }
+
+/* ---------- avatars ---------- */
+.avatar{ position:absolute; width:128px; height:128px; user-select:none; -webkit-user-drag:none;
+         /* anchor = bottom centre-ish: put the avatar at left:spot.x-64px; top:spot.y-118px */ }
+.avatar--bob{ animation:floor-bob 3.2s ease-in-out infinite; }
+@keyframes floor-bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3px);} }
+
+/* STALE: a bot that has not updated in a while. Greyed, desaturated, dimmed, and it stops bobbing.
+   Use either the .avatar--stale class on any avatar-*.svg/png (works for new bots too),
+   or swap the file for avatar-*-stale.svg/png (pre-rendered grey versions). */
+.avatar--stale{
+  filter:grayscale(.92) saturate(.5) brightness(.82) opacity(.7);
+  transition:filter .6s ease;
+}
+.avatar--stale.avatar--bob{ animation:none; }
+.avatar--stale + .status-light, .status-light--stale{ filter:grayscale(1) opacity(.55); animation:none; }
+
+@media (prefers-reduced-motion:reduce){
+  .status-light,.status-dot,.avatar--bob{ animation:none !important; }
+}

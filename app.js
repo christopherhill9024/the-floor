@@ -1,0 +1,342 @@
+/* The Floor: static live view. Reads a private ntfy topic from location.hash ONLY (never stored in plaintext).
+   History: GET https://ntfy.sh/<topic>/json?poll=1&since=12h   Live: EventSource https://ntfy.sh/<topic>/sse  */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const NTFY = "https://ntfy.sh/";
+  const ROOM_ORDER = ["desk", "research", "coffee", "lounge"];
+  const STATES = ["working", "waiting", "error", "resting"];
+  const ROOM_LABEL = { desk: "Desks", research: "Research corner", coffee: "Coffee bar", lounge: "Lounge" };
+  const ROSTER = [["executive", "Executive"], ["feasibility-bot", "Feasibility Bot"], ["grok-bot", "Grok Bot"], ["artist", "Artist"]];
+  const KNOWN_AVATARS = new Set(ROSTER.map((r) => r[0]));
+  const STALE_S = 20 * 60, UNKNOWN_S = 2 * 3600, MAX_EVENTS = 200, TICK_MS = 10000;
+  const STAGE = { w: 1920, h: 1080 };
+  const DOOR = [960, 1010], AISLE = [960, 630];
+  const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
+  // ---- topic: fragment only -------------------------------------------------
+  let topic = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+  if (!/^[A-Za-z0-9._-]{6,200}$/.test(topic)) topic = "";
+  if (!topic) { $("gate").hidden = false; document.title = "The Floor"; return; }
+  $("app").hidden = false;
+
+  // ---- theme ----------------------------------------------------------------
+  const stage = $("stage"), wrap = $("stagewrap");
+  let night = localStorage.getItem("floor-night") === "1";
+  function applyTheme() {
+    root.dataset.theme = night ? "night" : "day";
+    stage.classList.toggle("floor--night", night);
+    $("night").setAttribute("aria-pressed", night);
+    $("night").innerHTML = `<span class="ico">${night ? "☀" : "☾"}</span> ${night ? "Day mode" : "Night mode"}`;
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? "#1c1916" : "#1c1916";
+  }
+  $("night").onclick = () => { night = !night; localStorage.setItem("floor-night", night ? "1" : "0"); applyTheme(); };
+  $("menu").onclick = () => { const o = document.body.classList.toggle("drawer"); $("menu").setAttribute("aria-expanded", o); };
+  $("stagewrap").addEventListener("click", () => { document.body.classList.remove("drawer"); $("menu").setAttribute("aria-expanded", false); });
+
+  // ---- stage scaling: ONE transform scales the whole stage -------------------------
+  const wide = () => matchMedia("(min-width: 900px)").matches;
+  const view = () => wide() ? { x: 110, y: 20, w: 1700, h: 1050 } : { x: 170, y: 40, w: 1580, h: 1010 };
+  let scale = 1, inv = 1;
+  function fit() {
+    const V = view();
+    if (!wide()) wrap.style.height = Math.round(wrap.clientWidth * V.h / V.w) + "px"; else wrap.style.height = "";
+    const s = Math.min(wrap.clientWidth / V.w, wrap.clientHeight / V.h);
+    const x = (wrap.clientWidth - V.w * s) / 2 - V.x * s, y = (wrap.clientHeight - V.h * s) / 2 - V.y * s;
+    stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+    scale = s;
+    // text stays readable on a phone: bubbles and name tags are counter-scaled (their anchor stays on the avatar)
+    inv = Math.max(1, Math.min(3.4, 10 / (17 * s)));
+    stage.style.setProperty("--inv", inv.toFixed(3));
+    clampBubbles();
+  }
+  addEventListener("resize", fit);
+  addEventListener("orientationchange", () => setTimeout(fit, 250));
+
+  // ---- helpers ------------------------------------------------------------------
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtAge = (s) => { s = Math.max(0, Math.round(s)); if (s < 60) return s + "s"; const m = Math.floor(s / 60); if (m < 60) return m + "m"; const h = Math.floor(m / 60); if (h < 48) return h + "h " + String(m % 60).padStart(2, "0") + "m"; return Math.floor(h / 24) + "d"; };
+  const jst = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const tm = (ms) => jst.format(new Date(ms));
+  const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+  // ---- state store ----------------------------------------------------------------
+  const bots = new Map();      // slug -> {slug,name,room,state,task,waiting_on,since,updated,_u,_s} (updated/since in ms)
+  let events = [];             // newest first, {t,slug,name,room,state,task,waiting_on,k}
+  const evKeys = new Set();
+  let lastId = null, cacheKey = null, first = true, rendered = false, dirty = false;
+  ROSTER.forEach(([slug, name]) => bots.set(slug, { slug, name, room: "desk", state: null, task: "", waiting_on: null, _u: 0, _s: 0 }));
+
+  const ts = (v) => { const t = typeof v === "string" ? Date.parse(v) : NaN; return Number.isFinite(t) ? t : null; };
+  // accept only v==1 objects with a usable slug; everything else (e.g. {"test":1}) is ignored
+  function parseLine(msg) {
+    let o; try { o = JSON.parse(msg); } catch (e) { return null; }
+    if (!o || typeof o !== "object" || o.v !== 1 || typeof o.slug !== "string" || !SLUG_RE.test(o.slug)) return null;
+    if (!ROOM_ORDER.includes(o.room) || !STATES.includes(o.state)) return null;
+    const u = ts(o.updated); if (u === null) return null;
+    return { slug: o.slug, name: (typeof o.name === "string" && o.name.trim() ? o.name : o.slug).slice(0, 40), room: o.room, state: o.state,
+      task: typeof o.task === "string" ? o.task.slice(0, 120) : "", waiting_on: typeof o.waiting_on === "string" && o.waiting_on.trim() ? o.waiting_on.slice(0, 40) : null,
+      _u: u, _s: ts(o.since) ?? u };
+  }
+  function apply(rec) {
+    const k = [rec.slug, rec._u, rec.state, rec.task].join("|");
+    if (!evKeys.has(k)) {
+      evKeys.add(k);
+      events.push({ t: rec._u, slug: rec.slug, name: rec.name, room: rec.room, state: rec.state, task: rec.task, waiting_on: rec.waiting_on, k });
+      events.sort((a, b) => b.t - a.t);
+      if (events.length > MAX_EVENTS) events.length = MAX_EVENTS;
+    }
+    const cur = bots.get(rec.slug);
+    if (!cur || rec._u >= cur._u) bots.set(rec.slug, rec);
+    dirty = true;
+  }
+  function handleNtfy(raw) {
+    let e; try { e = JSON.parse(raw); } catch (x) { return; }
+    if (!e || e.event !== "message" || typeof e.message !== "string") return;
+    if (e.id) lastId = e.id;
+    const rec = parseLine(e.message); if (rec) apply(rec);
+  }
+
+  // ---- cache (key = SHA-256 of the topic, never the topic itself) ---------------------
+  async function makeKey() {
+    let h;
+    try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("floor:" + topic)); h = Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32); }
+    catch (e) { h = "f" + fnv("floor:" + topic).toString(16); }
+    cacheKey = "floor:v1:" + h;
+  }
+  function loadCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(cacheKey) || "null"); if (!c) return false;
+      (c.bots || []).forEach((r) => { if (r && SLUG_RE.test(r.slug) && ROOM_ORDER.includes(r.room) && STATES.includes(r.state) && Number.isFinite(r._u)) { r._s = Number.isFinite(r._s) ? r._s : r._u; bots.set(r.slug, r); } });
+      (c.events || []).forEach((e) => { if (e && e.k && !evKeys.has(e.k)) { evKeys.add(e.k); events.push(e); } });
+      events.sort((a, b) => b.t - a.t); events.length = Math.min(events.length, MAX_EVENTS);
+      return true;
+    } catch (e) { return false; }
+  }
+  function saveCache() {
+    try {
+      const out = []; bots.forEach((b) => { if (b.state) out.push(b); });
+      localStorage.setItem(cacheKey, JSON.stringify({ bots: out, events }));
+    } catch (e) {}
+  }
+
+  // ---- freshness ------------------------------------------------------------------
+  function view_(b, now) {
+    const o = { slug: b.slug, name: b.name, room: b.room, state: b.state, waiting_on: b.waiting_on, task: b.task, glow: false, effective: "unknown", age_s: 0, since_age_s: 0 };
+    if (!b.state) { o.effective = "unknown"; o.task = ""; o.nosignal = true; return o; }
+    o.age_s = Math.max(0, (now - b._u) / 1000); o.since_age_s = Math.max(0, (now - b._s) / 1000);
+    o.glow = b.state === "waiting" && b.waiting_on === "christopher";
+    if (b.state === "working") {
+      if (o.age_s < STALE_S) o.effective = "working";
+      else if (o.age_s < UNKNOWN_S) o.effective = "stale";
+      else { o.effective = "unknown"; o.task = ""; }
+    } else o.effective = b.state;     // waiting never expires; error is sticky; resting is idle
+    return o;
+  }
+
+  // ---- avatars ---------------------------------------------------------------------
+  let SPOTS = null;
+  const avatars = new Map();
+  const layer = $("avatars");
+  function slotXY(room, idx) { const s = SPOTS[room], n = s.length, base = s[idx % n], lap = Math.floor(idx / n); return [base[0] + lap * 16, base[1] + lap * 8]; }
+  function assignSlots(list) {
+    const taken = Object.fromEntries(ROOM_ORDER.map((r) => [r, new Set()])), want = [];
+    list.slice().sort((x, y) => x.slug.localeCompare(y.slug)).forEach((b) => {
+      const a = avatars.get(b.slug);
+      if (a && a.room === b.room && a.slot >= 0 && !taken[b.room].has(a.slot)) taken[b.room].add(a.slot); else want.push(b);
+    });
+    const out = {};
+    want.forEach((b) => {
+      const n = SPOTS[b.room].length; let i = fnv(b.slug) % n, k = 0;
+      while (taken[b.room].has(i) && k < n) { i = (i + 1) % n; k++; }
+      if (taken[b.room].has(i)) { i = n; while (taken[b.room].has(i)) i++; }
+      taken[b.room].add(i); out[b.slug] = i;
+    });
+    return out;
+  }
+  function go(a, x, y, animate) {
+    const el = a.el;
+    const dx = x - (parseFloat(el.style.left) || 0), dy = y - (parseFloat(el.style.top) || 0), dist = Math.hypot(dx, dy);
+    let d = 0;
+    if (animate && dist > 2) { d = Math.min(3.4, Math.max(0.8, dist / 170)); el.style.transitionDuration = `${d}s`; el.classList.add("walking"); }
+    else el.style.transitionDuration = "0s";
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.zIndex = Math.round(y);
+    return d;
+  }
+  function walk(a, pts, animate) {
+    clearTimeout(a.t); a.queue = pts.slice();
+    const step = () => { const p = a.queue.shift(); if (!p) { a.el.classList.remove("walking"); clampBubbles(); return; } const d = go(a, p[0], p[1], animate); a.t = setTimeout(step, d * 1000 + 40); };
+    step();
+  }
+  function bubbleHTML(b) {
+    let meta = "";
+    if (b.nosignal) return "";   // never heard from: name tag only, no bubble
+    else if (b.state === "waiting") meta = `waiting${b.waiting_on ? " on " + esc(b.waiting_on) : ""} · ${fmtAge(b.since_age_s)}`;
+    else if (b.effective === "stale") meta = `stale · ${fmtAge(b.age_s)} ago`;
+    else if (b.effective === "unknown") meta = `no signal · ${fmtAge(b.age_s)}`;
+    else if (b.state === "error") meta = `error · ${fmtAge(b.age_s)}`;
+    else if (b.state === "resting") meta = "resting";
+    const text = b.task || (b.effective === "unknown" ? "" : "…");
+    return `${text ? `<span class="t">${esc(text)}</span>` : ""}${meta ? `<span class="m">${meta}</span>` : ""}`;
+  }
+  const LIGHT = (b) => b.effective === "stale" || b.effective === "unknown" ? "working" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state;
+  function setAvatarImg(img, slug, stale) {
+    const base = KNOWN_AVATARS.has(slug) ? slug : "template";
+    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg`;
+    if (img.dataset.want !== want) { img.dataset.want = want; img.src = want; }
+  }
+  function updateAvatar(a, b) {
+    const el = a.el, eff = b.effective, stale = eff === "stale" || eff === "unknown";
+    const walking = el.classList.contains("walking");
+    el.className = `av asset s-${stale ? eff : b.state} ` + (b.glow ? "glow " : "") + (walking ? "walking" : "");
+    el.title = `${b.name} · ${eff} · ${ROOM_LABEL[b.room]}${b.task ? "\n" + b.task : ""}`;
+    const bub = el.querySelector(".bubble");
+    bub.innerHTML = bubbleHTML(b);
+    bub.className = "bubble speech-bubble speech-bubble--clamp speech-bubble--" + (stale ? "resting" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state);
+    bub.style.display = bub.innerHTML ? "" : "none";
+    el.querySelector(".nm").textContent = b.name;
+    const img = el.querySelector("img.avatar");
+    setAvatarImg(img, b.slug, stale);
+    img.classList.toggle("avatar--bob", eff === "working" || (b.state === "waiting" && !stale));
+    el.querySelector(".status-light").className = "status-light status-light--" + LIGHT(b) + (stale ? " status-light--stale" : "");
+  }
+  function makeAvatar(slug) {
+    const el = document.createElement("div");
+    el.className = "av asset"; el.dataset.slug = slug;
+    el.innerHTML = `<div class="bubble"></div><div class="gl"></div><img class="avatar" alt="" draggable="false"><span class="status-light"></span><div class="nm"></div>`;
+    layer.appendChild(el);
+    return { el, room: null, slot: -1 };
+  }
+  // keep each bubble inside the visible stage window (shift sideways, tail keeps pointing at the avatar)
+  function clampBubbles() {
+    if (!SPOTS) return;
+    const V = view(), m = 10 / scale;
+    avatars.forEach((a) => {
+      const bub = a.el.querySelector(".bubble"); if (!bub || bub.style.display === "none") return;
+      const x = parseFloat(a.el.style.left) || 0, w = bub.offsetWidth * inv;
+      const L = x - 26 * inv, R = L + w;
+      let dx = 0;
+      if (R > V.x + V.w - m) dx = V.x + V.w - m - R;
+      if (L + dx < V.x + m) dx = V.x + m - L;
+      bub.style.marginLeft = dx.toFixed(1) + "px";
+      const tl = Math.max(14, Math.min(bub.offsetWidth - 30, 20 - dx / inv));
+      bub.style.setProperty("--tl", tl.toFixed(1) + "px");
+    });
+  }
+  function syncAvatars(list) {
+    const assigned = assignSlots(list), live = new Set();
+    list.forEach((b) => {
+      live.add(b.slug);
+      let a = avatars.get(b.slug), isNew = false;
+      if (!a) { a = makeAvatar(b.slug); avatars.set(b.slug, a); isNew = true; }
+      const slot = a.room === b.room && a.slot >= 0 && !(b.slug in assigned) ? a.slot : assigned[b.slug];
+      const [x, y] = slotXY(b.room, slot);
+      if (isNew) {
+        if (first) go(a, x, y, false);
+        else { go(a, DOOR[0], DOOR[1], false); a.el.style.opacity = 0; void a.el.offsetWidth; a.el.style.opacity = ""; walk(a, [[x, y]], true); }
+      } else if (a.room !== b.room || a.slot !== slot) {
+        walk(a, [...(a.room !== b.room ? [AISLE] : []), [x, y]], true);
+      }
+      a.room = b.room; a.slot = slot;
+      updateAvatar(a, b);
+    });
+    first = false;
+    clampBubbles();
+  }
+
+  // ---- sidebar / header chips / log ------------------------------------------------------
+  function renderSide(list) {
+    $("rooms").innerHTML = ROOM_ORDER.map((r) => {
+      const names = list.filter((b) => b.room === r).map((b) => b.name);
+      return `<li data-room="${r}"><span class="dot"></span><span class="nm">${esc(ROOM_LABEL[r])}<span class="who">${names.length ? esc(names.join(", ")) : "empty"}</span></span><span class="ct">${names.length}</span></li>`;
+    }).join("");
+    $("chips").innerHTML = ROOM_ORDER.map((r) => `<span class="chip" data-room="${r}"><i class="dot"></i>${esc(ROOM_LABEL[r].split(" ")[0])} <b>${list.filter((b) => b.room === r).length}</b></span>`).join("");
+    const cnt = {}; list.forEach((b) => { cnt[b.effective] = (cnt[b.effective] || 0) + 1; });
+    const glowN = list.filter((b) => b.glow).length;
+    $("summary").innerHTML = ["working", "waiting", "error", "resting", "stale", "unknown"].filter((k) => cnt[k] || ["working", "waiting", "resting"].includes(k))
+      .map((k) => `<span class="pill ${k}${cnt[k] ? "" : " zero"}"><b>${cnt[k] || 0}</b> ${k}${k === "waiting" && glowN ? ` (${glowN} on Christopher)` : ""}</span>`).join("");
+    $("botlist").innerHTML = list.map((b) => {
+      let sub = b.nosignal ? "no signal yet" : b.effective + " · " + ROOM_LABEL[b.room].toLowerCase();
+      if (b.state === "waiting") sub = `waiting${b.waiting_on ? " on " + b.waiting_on : ""} · ${fmtAge(b.since_age_s)}`;
+      else if (b.effective === "stale" || b.effective === "unknown") sub += b.nosignal ? "" : ` · ${fmtAge(b.age_s)}`;
+      return `<li class="${b.glow ? "glow " : ""}${b.state === "error" ? "error" : ""}"><span class="bn">${esc(b.name)}</span><span class="us" title="no real usage source yet">usage n/a</span><span class="bs">${esc(sub)}</span></li>`;
+    }).join("");
+    document.body.classList.toggle("has-glow", glowN > 0);
+  }
+  function renderEvents() {
+    $("events").innerHTML = events.length ? events.map((e) =>
+      `<li><span class="tm">${tm(e.t)}</span><span class="who">${esc(e.name)}</span><span class="st ${e.state}">${e.state}${e.state === "waiting" && e.waiting_on ? " → " + esc(e.waiting_on) : ""}<span class="rm"> · ${esc(ROOM_LABEL[e.room] || e.room)}</span></span><span class="tk">${esc(e.task)}</span></li>`
+    ).join("") : `<li class="empty">no events yet</li>`;
+  }
+  function render() {
+    if (!SPOTS) return;
+    const now = Date.now();
+    const list = Array.from(bots.values()).map((b) => view_(b, now)).sort((a, b) => a.slug.localeCompare(b.slug));
+    syncAvatars(list); renderSide(list); renderEvents();
+    rendered = true; document.body.dataset.ready = "1";
+    if (dirty) { saveCache(); dirty = false; }
+  }
+  let rq = 0; const scheduleRender = () => { if (!rq) rq = setTimeout(() => { rq = 0; render(); }, 60); };
+
+  // ---- network ------------------------------------------------------------------------------
+  let es = null, retry = 0, reTimer = 0, conn = "connecting";
+  function setConn(s) {
+    conn = s;
+    const txt = s === "live" ? "live" : s === "offline" ? "reconnecting…" : "connecting…";
+    $("live").textContent = txt; $("live").className = "sub " + s;
+    $("sync").className = "muted" + (s === "offline" ? " bad" : ""); $("sync").textContent = txt + (lastEventAt ? ` · last update ${tm(lastEventAt)} JST` : "");
+  }
+  let lastEventAt = 0;
+  async function loadHistory(since) {
+    const r = await fetch(`${NTFY}${encodeURIComponent(topic)}/json?poll=1&since=${since}`, { cache: "no-store", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error("history " + r.status);
+    const text = await r.text();
+    text.split("\n").forEach((l) => { if (l.trim()) handleNtfy(l); });
+    lastEventAt = Date.now();
+  }
+  function openStream() {
+    clearTimeout(reTimer); if (es) { es.onerror = es.onmessage = es.onopen = null; es.close(); }
+    const since = lastId || "12h";
+    es = new EventSource(`${NTFY}${encodeURIComponent(topic)}/sse?since=${since}`);
+    es.onopen = () => { retry = 0; setConn("live"); };
+    es.onmessage = (m) => { lastEventAt = Date.now(); handleNtfy(m.data); setConn("live"); scheduleRender(); };
+    es.onerror = () => {
+      setConn("offline");
+      if (es.readyState === 2) {     // closed by the browser: reconnect ourselves, with backoff
+        const wait = Math.min(30000, 1000 * Math.pow(2, retry++));
+        reTimer = setTimeout(async () => { try { await loadHistory(lastId || "12h"); scheduleRender(); } catch (e) {} openStream(); }, wait);
+      }
+    };
+  }
+  document.addEventListener("visibilitychange", () => {      // iOS suspends background pages: catch up on return
+    if (document.visibilityState !== "visible") return;
+    loadHistory(lastId || "12h").then(scheduleRender).catch(() => {});
+    if (!es || es.readyState === 2) openStream();
+    render(); fit();
+  });
+
+  // ---- boot --------------------------------------------------------------------------------------
+  applyTheme();
+  (async function boot() {
+    await makeKey();
+    const cached = loadCache();
+    try {
+      const sp = await (await fetch("assets/spots.json")).json();
+      if (!ROOM_ORDER.every((r) => Array.isArray(sp[r]) && sp[r].length)) throw new Error("spots");
+      SPOTS = sp;
+    } catch (e) { $("live").textContent = "could not load the office art"; return; }
+    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg`; stage.insertBefore(i, layer); });
+    stage.classList.add("assets"); stage.style.width = STAGE.w + "px"; stage.style.height = STAGE.h + "px";
+    stage.classList.toggle("floor--night", night);
+    fit();
+    if (cached) render();
+    setConn("connecting");
+    try { await loadHistory("12h"); lastEventAt = Date.now(); } catch (e) { setConn("offline"); }
+    render();                     // after history: first paint without animation (if there was no cache)
+    openStream();
+    setInterval(() => { render(); }, TICK_MS);   // ages and freshness advance on their own
+    new ResizeObserver(fit).observe(wrap);
+  })();
+  window.__floor = { avatars };
+})();

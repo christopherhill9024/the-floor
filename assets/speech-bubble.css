@@ -1,0 +1,47 @@
+/* The Floor - speech bubble in Paper tones with a thin brass border.
+   Pure CSS: any text length works. The tail sits bottom-left; its tip is 26px from the bubble's left edge
+   (speech-bubble.svg is similar, tail tip 14px from the left). Position the bubble so the tail tip is just above the avatar's head. */
+.speech-bubble{
+  --bubble-paper:#f4efe6; --bubble-paper-lo:#e9e2d4; --bubble-brass:#c4893a; --bubble-ink:#1c1916;
+  --bubble-accent:var(--bubble-brass);       /* left edge colour, set by state modifiers */
+  position:absolute; box-sizing:border-box;
+  min-width:56px; max-width:240px; margin:0 0 12px 0; padding:8px 12px;
+  color:var(--bubble-ink); font:500 13px/1.35 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  overflow-wrap:anywhere;
+  background:linear-gradient(180deg,var(--bubble-paper),var(--bubble-paper-lo));
+  border:1.5px solid var(--bubble-brass); border-radius:14px;
+  border-left-color:var(--bubble-accent);
+  box-shadow:0 2px 5px rgba(28,25,22,.38);
+}
+/* tail: a rotated square sharing the bubble's paper and brass border */
+.speech-bubble::after{
+  content:""; position:absolute; left:20px; bottom:-8px; width:12px; height:12px;
+  background:var(--bubble-paper-lo);
+  border-right:1.5px solid var(--bubble-brass); border-bottom:1.5px solid var(--bubble-brass);
+  transform:rotate(45deg) skew(8deg,8deg); border-bottom-right-radius:3px;
+}
+.speech-bubble--tail-right::after{ left:auto; right:20px; transform:rotate(45deg) skew(-8deg,-8deg); }
+.speech-bubble--clamp{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* state accents (the page can add these next to the status light): a thicker coloured left edge */
+.speech-bubble--working,.speech-bubble--waiting,.speech-bubble--error,.speech-bubble--resting{ border-left-width:4px; }
+.speech-bubble--working{ --bubble-accent:#5e7a66; }
+.speech-bubble--waiting{ --bubble-accent:#d9772b; }   /* orange = waiting on Christopher */
+.speech-bubble--error  { --bubble-accent:#a8483a; }
+.speech-bubble--resting{ --bubble-accent:#6e5429; opacity:.9; }
+
+/* night mode: dim the paper a little so bubbles don't glare against the dark floor */
+.floor--night .speech-bubble{ --bubble-paper:#d9d2c4; --bubble-paper-lo:#c9c1b1; }
+
+/* 9-slice alternative using the SVG (tail fixed in the bottom-left slice):
+   <div class="speech-bubble-9slice">text</div> */
+.speech-bubble-9slice{
+  position:absolute; box-sizing:border-box; min-width:80px; max-width:240px; margin:0 0 26px 0;
+  color:#1c1916; font:500 13px/1.35 ui-sans-serif,system-ui,sans-serif; overflow-wrap:anywhere;
+  border-style:solid; border-width:8px 20px 14px 36px;          /* = the text padding (the tail needs the 36px on the left) */
+  border-image-source:url("speech-bubble.svg");
+  border-image-slice:20 20 40 36 fill;                          /* 9-slice insets from the SVG */
+  border-image-width:20px 20px 40px 36px;
+  border-image-outset:12px 0 26px 0;                            /* image grows up/down only, text box stays tight */
+  border-image-repeat:stretch;
+}
