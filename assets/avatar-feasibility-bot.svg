@@ -1,29 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 <title>avatar-feasibility-bot</title>
-<desc>Orb avatar. Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
-<defs>
-<radialGradient id="feasibility-bot-body" cx=".36" cy=".3" r=".85" fx=".3" fy=".24"><stop offset="0" stop-color="#a9b4a6"/><stop offset=".42" stop-color="#5e7a66"/><stop offset="1" stop-color="#364036"/></radialGradient>
-<radialGradient id="feasibility-bot-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".75"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".35"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient>
-<radialGradient id="feasibility-bot-sock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2d241a"/><stop offset="1" stop-color="#1c1916"/></radialGradient>
-<filter id="feasibility-bot-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
-
-</defs>
-<g>
-<g id="shadow"><ellipse cx="64" cy="118" rx="29" ry="7.5" fill="url(#feasibility-bot-shd)"/></g>
-<g id="ring-back"><path d="M28,84 A36,9 0 0 1 100,84" fill="none" stroke="#f4efe6" stroke-width="3.6" stroke-linecap="round" stroke-opacity=".75"/></g>
-<g id="shell"><circle cx="64" cy="76" r="32" fill="url(#feasibility-bot-body)"/>
-<ellipse cx="50" cy="59" rx="10" ry="5.5" transform="rotate(-32 50 59)" fill="#f4efe6" fill-opacity=".42" filter="url(#feasibility-bot-soft)"/>
-<path d="M88,94 A32,32 0 0 1 48,105" fill="none" stroke="#f4efe6" stroke-opacity=".18" stroke-width="2.4" stroke-linecap="round"/></g>
-<g id="face"><ellipse cx="53.5" cy="74" rx="4.2" ry="5.8" fill="#1c1916"/><ellipse cx="74.5" cy="74" rx="4.2" ry="5.8" fill="#1c1916"/>
-<circle cx="54.8" cy="72" r="1.3" fill="#f4efe6" fill-opacity=".85"/><circle cx="75.8" cy="72" r="1.3" fill="#f4efe6" fill-opacity=".85"/>
-<path d="M58.5,83 Q64,87.5 69.5,83" fill="none" stroke="#1c1916" stroke-width="2.2" stroke-linecap="round"/></g>
-<g id="ring-front"><path d="M28,84 A36,9 0 0 0 100,84" fill="none" stroke="#f4efe6" stroke-width="3.6" stroke-linecap="round"/>
-<path d="M32,87 A33,8 0 0 0 96,87" fill="none" stroke="#f4efe6" stroke-opacity=".28" stroke-width="1"/></g>
-<g id="status-socket"><circle cx="87" cy="54" r="8.6" fill="#c4893a"/><circle cx="87" cy="54" r="8.6" fill="none" stroke="#d2a86e" stroke-width=".8" stroke-opacity=".7"/><circle cx="87" cy="54" r="6.6" fill="url(#feasibility-bot-sock)"/></g>
-<g id="accessory"><defs><radialGradient id="feasibility-bot-gls" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ced2c6" stop-opacity=".95"/><stop offset="1" stop-color="#5e7a66" stop-opacity=".75"/></radialGradient></defs>
-<path d="M67,32 L53,48" stroke="#705128" stroke-width="6" stroke-linecap="round"/><path d="M67,32 L53,48" stroke="#524e4a" stroke-width="4" stroke-linecap="round"/>
-<path d="M62,38 L57,44" stroke="#c4893a" stroke-width="5" stroke-linecap="round"/>
-<circle cx="76" cy="22" r="14" fill="url(#feasibility-bot-gls)" stroke="#705128" stroke-width="6"/><circle cx="76" cy="22" r="14" fill="none" stroke="#c4893a" stroke-width="3.6"/>
-<path d="M68,18 A9,9 0 0 1 76,13" fill="none" stroke="#f4efe6" stroke-width="2" stroke-linecap="round" stroke-opacity=".85"/></g>
-</g>
+<desc>Flat Grok Bot app mark (blob-green). Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
+<defs><radialGradient id="feasibility-bot-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".7"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".3"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient></defs>
+<g id="shadow"><ellipse cx="64" cy="116" rx="27" ry="6.5" fill="url(#feasibility-bot-shd)"/></g>
+<g id="mark"><g id="shell"><ellipse cx="64" cy="80" rx="30" ry="31" fill="#16c26f"/></g><g id="face"><ellipse cx="70" cy="72" rx="3" ry="7" transform="rotate(-28 70 72)" fill="#1c1916"/><ellipse cx="82" cy="68" rx="3" ry="7" transform="rotate(-28 82 68)" fill="#1c1916"/></g></g>
+<g id="status-socket"><circle cx="87" cy="54" r="8.2" fill="#1c1916"/><circle cx="87" cy="54" r="8.2" fill="none" stroke="#c4893a" stroke-width="1.4"/></g>
 </svg>

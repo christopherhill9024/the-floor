@@ -1,44 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 <title>avatar-template-stale</title>
-<desc>Orb avatar. Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
-<defs>
-<radialGradient id="template-stale-body" cx=".36" cy=".3" r=".85" fx=".3" fy=".24"><stop offset="0" style="stop-color:color-mix(in srgb,var(--avatar-shell,#b2b2b1) 50%,#f4efe6)"/><stop offset=".42" style="stop-color:var(--avatar-shell,#b2b2b1)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--avatar-shell,#b2b2b1) 40%,#1c1916)"/></radialGradient>
-<radialGradient id="template-stale-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".75"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".35"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient>
-<radialGradient id="template-stale-sock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#252423"/><stop offset="1" stop-color="#1a1a19"/></radialGradient>
-<filter id="template-stale-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<!-- Swappable accessories: point the use element inside the group with id accessory at any of these ids --><g id="acc-crown"><defs><linearGradient id="template-stale-crw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeaba7"/><stop offset="1" stop-color="#857f78"/></linearGradient></defs>
-<path d="M45,50 Q64,42 83,50 L86,36 L75,43 L64,28 L53,43 L42,36 Z" fill="url(#template-stale-crw)" stroke="#504d48" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M45,50 Q64,42 83,50" fill="none" stroke="#d0d0ce" stroke-opacity=".55" stroke-width="1.6"/>
-<circle cx="64" cy="28" r="3.2" fill="#616361" stroke="#504d48" stroke-width="1"/><circle cx="42" cy="36" r="2.4" fill="#aeaba7" stroke="#504d48" stroke-width=".8"/><circle cx="86" cy="36" r="2.4" fill="#aeaba7" stroke="#504d48" stroke-width=".8"/></g><g id="acc-antenna"><defs><radialGradient id="template-stale-ant" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#989997"/><stop offset="1" stop-color="#545553"/></radialGradient></defs>
-<ellipse cx="64" cy="46" rx="9" ry="3.4" fill="#504d48"/><ellipse cx="64" cy="45" rx="8" ry="3" fill="#857f78"/>
-<path d="M64,44 L64,17" fill="none" stroke="#504d48" stroke-width="4" stroke-linecap="round"/>
-<path d="M64,44 L64,17" fill="none" stroke="#857f78" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M54,13 A14,14 0 0 0 54,29" fill="none" stroke="#616361" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".9" transform="translate(0 -3)"/>
-<path d="M74,13 A14,14 0 0 1 74,29" fill="none" stroke="#616361" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".9" transform="translate(0 -3)"/>
-<path d="M49,10 A20,20 0 0 0 49,32" fill="none" stroke="#616361" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".5" transform="translate(0 -3)"/>
-<path d="M79,10 A20,20 0 0 1 79,32" fill="none" stroke="#616361" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".5" transform="translate(0 -3)"/>
-<circle cx="64" cy="15" r="6" fill="url(#template-stale-ant)" stroke="#504d48" stroke-width="1.2"/><circle cx="62" cy="13" r="1.8" fill="#d0d0ce" fill-opacity=".8"/></g><g id="acc-lens"><defs><radialGradient id="template-stale-gls" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#b4b4b2" stop-opacity=".95"/><stop offset="1" stop-color="#616361" stop-opacity=".75"/></radialGradient></defs>
-<path d="M67,32 L53,48" stroke="#504d48" stroke-width="6" stroke-linecap="round"/><path d="M67,32 L53,48" stroke="#474746" stroke-width="4" stroke-linecap="round"/>
-<path d="M62,38 L57,44" stroke="#857f78" stroke-width="5" stroke-linecap="round"/>
-<circle cx="76" cy="22" r="14" fill="url(#template-stale-gls)" stroke="#504d48" stroke-width="6"/><circle cx="76" cy="22" r="14" fill="none" stroke="#857f78" stroke-width="3.6"/>
-<path d="M68,18 A9,9 0 0 1 76,13" fill="none" stroke="#d0d0ce" stroke-width="2" stroke-linecap="round" stroke-opacity=".85"/></g><g id="acc-brush"><g transform="rotate(24 64 48)">
-<rect x="60.5" y="26" width="7" height="22" rx="3.5" fill="#4c4c4b" stroke="#1a1a19" stroke-width="1"/>
-<rect x="59.5" y="19" width="9" height="9" rx="1.5" fill="#857f78" stroke="#504d48" stroke-width="1"/><path d="M60,22 H68 M60,25 H68" stroke="#504d48" stroke-width=".8"/>
-<path d="M60,19 Q58,8 64,2 Q70,8 68,19 Z" fill="#d0d0ce" stroke="#504d48" stroke-width="1"/>
-<path d="M60.6,11 Q64,6 67.4,11 Q66,3.5 64,2 Q62,3.5 60.6,11Z" fill="#616361"/></g></g><g id="acc-nub"><ellipse cx="64" cy="45" rx="7" ry="2.8" fill="#504d48"/><circle cx="64" cy="42" r="4.5" fill="#857f78" stroke="#504d48" stroke-width="1"/><circle cx="62.8" cy="40.8" r="1.3" fill="#d0d0ce" fill-opacity=".7"/></g>
-</defs>
-<g opacity=".78">
-<g id="shadow"><ellipse cx="64" cy="118" rx="29" ry="7.5" fill="url(#template-stale-shd)"/></g>
-<g id="ring-back"><path d="M28,84 A36,9 0 0 1 100,84" fill="none" stroke="var(--avatar-ring,#857f78)" stroke-width="3.6" stroke-linecap="round" stroke-opacity=".75"/></g>
-<g id="shell"><circle cx="64" cy="76" r="32" fill="url(#template-stale-body)"/>
-<ellipse cx="50" cy="59" rx="10" ry="5.5" transform="rotate(-32 50 59)" fill="#d0d0ce" fill-opacity=".42" filter="url(#template-stale-soft)"/>
-<path d="M88,94 A32,32 0 0 1 48,105" fill="none" stroke="#d0d0ce" stroke-opacity=".18" stroke-width="2.4" stroke-linecap="round"/></g>
-<g id="face"><ellipse cx="53.5" cy="74" rx="4.2" ry="5.8" fill="#1a1a19"/><ellipse cx="74.5" cy="74" rx="4.2" ry="5.8" fill="#1a1a19"/>
-<circle cx="54.8" cy="72" r="1.3" fill="#d0d0ce" fill-opacity=".85"/><circle cx="75.8" cy="72" r="1.3" fill="#d0d0ce" fill-opacity=".85"/>
-<path d="M58.5,83 Q64,87.5 69.5,83" fill="none" stroke="#1a1a19" stroke-width="2.2" stroke-linecap="round"/></g>
-<g id="ring-front"><path d="M28,84 A36,9 0 0 0 100,84" fill="none" stroke="var(--avatar-ring,#857f78)" stroke-width="3.6" stroke-linecap="round"/>
-<path d="M32,87 A33,8 0 0 0 96,87" fill="none" stroke="#d0d0ce" stroke-opacity=".28" stroke-width="1"/></g>
-<g id="status-socket"><circle cx="87" cy="54" r="8.6" fill="#857f78"/><circle cx="87" cy="54" r="8.6" fill="none" stroke="#9b9792" stroke-width=".8" stroke-opacity=".7"/><circle cx="87" cy="54" r="6.6" fill="url(#template-stale-sock)"/></g>
-<g id="accessory"><use href="#acc-nub"/></g>
-</g>
+<desc>Flat Grok Bot app mark (template). Anchor (feet/shadow) at 64,118. Status-light socket centre at 87,54.</desc>
+<defs><radialGradient id="templates-shd" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1c1916" stop-opacity=".7"/><stop offset=".6" stop-color="#1c1916" stop-opacity=".3"/><stop offset="1" stop-color="#1c1916" stop-opacity="0"/></radialGradient></defs>
+<g id="shadow"><ellipse cx="64" cy="116" rx="27" ry="6.5" fill="url(#templates-shd)"/></g>
+<g id="mark" opacity=".72"><g id="shell"><circle cx="64" cy="80" r="30" fill="#848484"/></g><g id="face"><ellipse cx="60" cy="76" rx="2.9" ry="6.2" transform="rotate(-14 60 76)" fill="#282828"/><ellipse cx="72" cy="76" rx="2.9" ry="6.2" transform="rotate(-14 72 76)" fill="#282828"/></g></g>
+<g id="status-socket"><circle cx="87" cy="54" r="8.2" fill="#1c1916"/><circle cx="87" cy="54" r="8.2" fill="none" stroke="#77706a" stroke-width="1.4"/></g>
 </svg>
