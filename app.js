@@ -183,7 +183,7 @@
   const LIGHT = (b) => b.effective === "stale" || b.effective === "unknown" ? "working" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state;
   function setAvatarImg(img, slug, stale) {
     const base = KNOWN_AVATARS.has(slug) ? slug : "template";
-    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg`;
+    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=2`;
     if (img.dataset.want !== want) { img.dataset.want = want; img.src = want; }
   }
   function updateAvatar(a, b) {
