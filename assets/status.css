@@ -1,11 +1,11 @@
 /* The Floor - status lights, avatar motion and the stale state.
-   Palette (locked): Night ink #1c1916, Paper #f4efe6, Brass #c4893a, Sage #5e7a66.
-   Orange #d9772b is ONLY for "waiting on Christopher". Brick red #a8483a is the error colour. */
+   v3 palette (Dec 8, 2026): bg #0a0f1a, panel #141c2b, text #d4e6f3, cyan #2ee6d8, violet #b45cff.
+   Amber #ffb347 is ONLY for "waiting on Christopher". Coral #ff5c7a is the error colour. Resting is steel #4f6f96. */
 :root{
-  --floor-ink:#1c1916; --floor-paper:#f4efe6; --floor-brass:#c4893a; --floor-sage:#5e7a66;
-  --floor-orange:#d9772b;      /* waiting on Christopher */
-  --floor-error:#a8483a;       /* error */
-  --floor-rest:#6e5429;        /* resting: dim brass */
+  --floor-ink:#0a0f1a; --floor-paper:#d4e6f3; --floor-brass:#4f6f96; --floor-sage:#2ee6d8; --floor-cyan:#2ee6d8; --floor-violet:#b45cff; --floor-panel:#141c2b;
+  --floor-orange:#ffb347;      /* waiting on Christopher */
+  --floor-error:#ff5c7a;       /* error */
+  --floor-rest:#4f6f96;        /* resting: dim brass */
 }
 
 /* ---------- status light: 24x24, centre it on the avatar's status socket (87,54 in a 128px avatar) ---------- */
@@ -13,12 +13,12 @@
   position:absolute; width:24px; height:24px; pointer-events:none;
   background:center/contain no-repeat; transform-origin:50% 50%;
 }
-.status-light--working{ background-image:url("status-working.svg"); }
-.status-light--waiting{ background-image:url("status-waiting.svg"); }
-.status-light--error  { background-image:url("status-error.svg");   }
-.status-light--resting{ background-image:url("status-resting.svg"); }
+.status-light--working{ background-image:url("status-working.svg?v=4"); }
+.status-light--waiting{ background-image:url("status-waiting.svg?v=4"); }
+.status-light--error  { background-image:url("status-error.svg?v=4");   }
+.status-light--resting{ background-image:url("status-resting.svg?v=4"); }
 
-/* gentle pulse: working = slow sage breathing, waiting = a little quicker so it draws the eye */
+/* gentle pulse: working = slow cyan breathing, waiting = a little quicker so it draws the eye */
 @keyframes floor-pulse-working{
   0%,100%{ transform:scale(1);    opacity:.88; }
   50%    { transform:scale(1.22); opacity:1;   }
@@ -39,8 +39,8 @@
 }
 .status-dot::before{
   content:""; position:absolute; left:7px; top:7px; width:10px; height:10px; border-radius:50%;
-  background:radial-gradient(circle at 36% 30%, color-mix(in srgb,var(--c) 45%,#f4efe6) 0, var(--c) 55%, color-mix(in srgb,var(--c) 75%,#1c1916) 100%);
-  box-shadow:0 0 0 .8px color-mix(in srgb,var(--c) 50%,#1c1916);
+  background:radial-gradient(circle at 36% 30%, color-mix(in srgb,var(--c) 45%,#d4e6f3) 0, var(--c) 55%, color-mix(in srgb,var(--c) 75%,#0a0f1a) 100%);
+  box-shadow:0 0 0 .8px color-mix(in srgb,var(--c) 50%,#0a0f1a);
 }
 .status-dot--working{ --c:var(--floor-sage);   animation:floor-pulse-working 2.8s ease-in-out infinite; }
 .status-dot--waiting{ --c:var(--floor-orange); animation:floor-pulse-waiting 1.6s ease-in-out infinite; }

@@ -183,7 +183,7 @@
   const LIGHT = (b) => b.effective === "stale" || b.effective === "unknown" ? "working" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state;
   function setAvatarImg(img, slug, stale) {
     const base = KNOWN_AVATARS.has(slug) ? slug : "template";
-    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=2`;
+    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=4`;
     if (img.dataset.want !== want) { img.dataset.want = want; img.src = want; }
   }
   function updateAvatar(a, b) {
@@ -322,11 +322,11 @@
     await makeKey();
     const cached = loadCache();
     try {
-      const sp = await (await fetch("assets/spots.json")).json();
+      const sp = await (await fetch("assets/spots.json?v=4")).json();
       if (!ROOM_ORDER.every((r) => Array.isArray(sp[r]) && sp[r].length)) throw new Error("spots");
       SPOTS = sp;
     } catch (e) { $("live").textContent = "could not load the office art"; return; }
-    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg`; stage.insertBefore(i, layer); });
+    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg?v=4`; stage.insertBefore(i, layer); });
     stage.classList.add("assets"); stage.style.width = STAGE.w + "px"; stage.style.height = STAGE.h + "px";
     stage.classList.toggle("floor--night", night);
     fit();
