@@ -18,7 +18,32 @@
   // ---- topic: fragment only -------------------------------------------------
   let topic = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
   if (!/^[A-Za-z0-9._-]{6,200}$/.test(topic)) topic = "";
-  if (!topic) { $("gate").hidden = false; document.title = "The Floor"; return; }
+  const TOPIC_RE = /^[A-Za-z0-9._-]{6,200}$/;
+  if (!topic) {
+    $("gate").hidden = false; document.title = "The Floor";
+    // gate form: accepts the full private link or just the fragment. The value only ever goes into location.hash;
+    // it is not stored, cached or logged anywhere else.
+    const form = $("gateform"), inp = $("gatelink"), err = $("gateerr");
+    const parse = (raw) => {
+      let v = String(raw || "").trim();
+      const i = v.lastIndexOf("#");
+      if (i >= 0) v = v.slice(i + 1).trim();
+      try { v = decodeURIComponent(v); } catch (e) {}
+      v = v.trim();
+      return TOPIC_RE.test(v) ? v : "";
+    };
+    if (form) form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = parse(inp.value);
+      if (!t) { err.hidden = false; inp.setAttribute("aria-invalid", "true"); return; }
+      err.hidden = true; inp.removeAttribute("aria-invalid");
+      inp.value = "";
+      location.hash = t;          // fragment only: never sent to the server
+      location.reload();          // start the live view with the new fragment
+    });
+    if (inp) inp.addEventListener("input", () => { err.hidden = true; inp.removeAttribute("aria-invalid"); });
+    return;
+  }
   $("app").hidden = false;
 
   // ---- theme ----------------------------------------------------------------
@@ -29,30 +54,109 @@
     stage.classList.toggle("floor--night", night);
     $("night").setAttribute("aria-pressed", night);
     $("night").innerHTML = `<span class="ico">${night ? "☀" : "☾"}</span> ${night ? "Day mode" : "Night mode"}`;
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? "#1c1916" : "#1c1916";
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = "#0a0f1a";
   }
   $("night").onclick = () => { night = !night; localStorage.setItem("floor-night", night ? "1" : "0"); applyTheme(); };
   $("menu").onclick = () => { const o = document.body.classList.toggle("drawer"); $("menu").setAttribute("aria-expanded", o); };
   $("stagewrap").addEventListener("click", () => { document.body.classList.remove("drawer"); $("menu").setAttribute("aria-expanded", false); });
 
-  // ---- stage scaling: ONE transform scales the whole stage -------------------------
+  // ---- stage scaling: ONE transform scales the whole stage (+ phone zoom/pan) -------------------------
   const wide = () => matchMedia("(min-width: 900px)").matches;
+  const phone = () => matchMedia("(max-width: 480px)").matches;
   const view = () => wide() ? { x: 110, y: 20, w: 1700, h: 1050 } : { x: 170, y: 40, w: 1580, h: 1010 };
+  const ART_H = 77;               // visible avatar art height in stage units (avatar box is 128)
+  const PHONE_AVATAR_PX = 42;     // phones: avatars should read at least ~40px
   let scale = 1, inv = 1;
-  function fit() {
-    const V = view();
-    if (!wide()) wrap.style.height = Math.round(wrap.clientWidth * V.h / V.w) + "px"; else wrap.style.height = "";
-    const s = Math.min(wrap.clientWidth / V.w, wrap.clientHeight / V.h);
-    const x = (wrap.clientWidth - V.w * s) / 2 - V.x * s, y = (wrap.clientHeight - V.h * s) / 2 - V.y * s;
-    stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  let fitScale = 1, zoom = 1, panX = 0, panY = 0, tx = 0, ty = 0, phoneInit = false;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function maxZoom() { return phone() ? 3 : 1; }
+  function clampPan() {
+    const V = view(), W = wrap.clientWidth, H = wrap.clientHeight, s = fitScale * zoom;
+    const cx = (W - V.w * s) / 2, cy = (H - V.h * s) / 2;
+    panX = V.w * s > W ? clamp(panX, W - V.w * s - cx, -cx) : 0;
+    panY = V.h * s > H ? clamp(panY, H - V.h * s - cy, -cy) : 0;
+  }
+  function applyTransform() {
+    const V = view(), s = fitScale * zoom;
+    clampPan();
+    tx = (wrap.clientWidth - V.w * s) / 2 - V.x * s + panX;
+    ty = (wrap.clientHeight - V.h * s) / 2 - V.y * s + panY;
+    stage.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
     scale = s;
     // text stays readable on a phone: bubbles and name tags are counter-scaled (their anchor stays on the avatar)
     inv = Math.max(1, Math.min(3.4, 10 / (17 * s)));
     stage.style.setProperty("--inv", inv.toFixed(3));
+  }
+  function fit() {
+    const V = view();
+    if (phone()) {
+      // taller floor on phones: about 62% of the viewport height
+      wrap.style.height = Math.round(Math.min(innerHeight * 0.62, 560)) + "px";
+    } else if (!wide()) wrap.style.height = Math.round(wrap.clientWidth * V.h / V.w) + "px"; else wrap.style.height = "";
+    fitScale = Math.min(wrap.clientWidth / V.w, wrap.clientHeight / V.h);
+    if (phone() && !phoneInit) {           // start zoomed in so avatars read ~40px+; pinch out to see it all
+      phoneInit = true;
+      zoom = clamp(PHONE_AVATAR_PX / (ART_H * fitScale), 1, maxZoom());
+    }
+    if (!phone()) { zoom = 1; panX = panY = 0; }
+    zoom = clamp(zoom, 1, maxZoom());
+    applyTransform();
     clampBubbles();
   }
+  // zoom around a wrap-relative point (px, py), keeping the stage point under it fixed
+  function zoomAt(nz, px, py) {
+    nz = clamp(nz, 1, maxZoom());
+    const s0 = fitScale * zoom;
+    const sxp = (px - tx) / s0, syp = (py - ty) / s0;     // stage coords under the point
+    zoom = nz;
+    const s1 = fitScale * zoom, V = view();
+    panX = px - sxp * s1 - ((wrap.clientWidth - V.w * s1) / 2 - V.x * s1);
+    panY = py - syp * s1 - ((wrap.clientHeight - V.h * s1) / 2 - V.y * s1);
+    applyTransform();
+    clampBubbles();
+  }
+  // Pinch-zoom on the stage only (phones). Touch uses touch events so one-finger vertical swipes
+  // are left to the browser for normal page scroll; one-finger horizontal swipes pan the stage.
+  // Trackpad pinch on desktop-class pointers arrives as ctrl+wheel and zooms around the cursor.
+  (function gestures() {
+    const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const mid = (a, b) => { const r = wrap.getBoundingClientRect(); return [(a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top]; };
+    let pd = 0, pz = 1, panning = false, sx = 0, sy = 0, spx = 0, spy = 0, decided = false;
+    wrap.addEventListener("touchstart", (e) => {
+      if (!phone()) return;
+      if (e.touches.length === 2) { pd = dist(e.touches[0], e.touches[1]); pz = zoom; panning = false; }
+      else if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; spx = panX; spy = panY; decided = false; panning = false; }
+    }, { passive: true });
+    wrap.addEventListener("touchmove", (e) => {
+      if (!phone()) return;
+      if (e.touches.length === 2 && pd > 0) {
+        const [cx, cy] = mid(e.touches[0], e.touches[1]);
+        zoomAt(pz * dist(e.touches[0], e.touches[1]) / pd, cx, cy);
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!decided) {
+        if (Math.hypot(dx, dy) < 8) return;
+        decided = true;
+        const V = view();
+        panning = Math.abs(dx) > Math.abs(dy) * 1.2 && V.w * fitScale * zoom > wrap.clientWidth + 2;
+      }
+      if (panning) { panX = spx + dx; applyTransform(); if (e.cancelable) e.preventDefault(); }
+    }, { passive: false });
+    const end = (e) => { if (e.touches.length < 2) pd = 0; if (e.touches.length === 0) { panning = false; clampBubbles(); } };
+    wrap.addEventListener("touchend", end, { passive: true }); wrap.addEventListener("touchcancel", end, { passive: true });
+    wrap.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey || !phone()) return;
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      zoomAt(zoom * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+  })();
   addEventListener("resize", fit);
   addEventListener("orientationchange", () => setTimeout(fit, 250));
+
 
   // ---- helpers ------------------------------------------------------------------
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -183,7 +287,7 @@
   const LIGHT = (b) => b.effective === "stale" || b.effective === "unknown" ? "working" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state;
   function setAvatarImg(img, slug, stale) {
     const base = KNOWN_AVATARS.has(slug) ? slug : "template";
-    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=4`;
+    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=5`;
     if (img.dataset.want !== want) { img.dataset.want = want; img.src = want; }
   }
   function updateAvatar(a, b) {
@@ -214,6 +318,7 @@
     const V = view(), m = 10 / scale;
     avatars.forEach((a) => {
       const bub = a.el.querySelector(".bubble"); if (!bub || bub.style.display === "none") return;
+      bub.style.setProperty("--bx", "0px"); bub.style.setProperty("--by", "0px");
       const x = parseFloat(a.el.style.left) || 0, w = bub.offsetWidth * inv;
       const L = x - 26 * inv, R = L + w;
       let dx = 0;
@@ -223,7 +328,59 @@
       const tl = Math.max(14, Math.min(bub.offsetWidth - 30, 20 - dx / inv));
       bub.style.setProperty("--tl", tl.toFixed(1) + "px");
     });
+    avatars.forEach((a) => { const nm = a.el.querySelector(".nm"); if (nm) { nm.style.setProperty("--nx", "0px"); nm.style.setProperty("--ny", "0px"); } });
+    separateLabels();
   }
+  // phones: when 3+ bots crowd a room, bubbles / name tags can overlap. Nudge colliding labels apart
+  // (sideways first, then stack upward) until nothing overlaps. Offsets are in stage units.
+  function separateLabels() {
+    if (!phone() || !scale) return;
+    const labs = [];
+    avatars.forEach((a) => {
+      if (a.el.classList.contains("gone")) return;
+      const bub = a.el.querySelector(".bubble"), nm = a.el.querySelector(".nm");
+      if (bub && bub.style.display !== "none" && bub.offsetWidth) labs.push({ el: bub, kind: "b", ax: 0, ay: 0 });
+      if (nm && nm.offsetWidth) labs.push({ el: nm, kind: "n", ax: 0, ay: 0 });
+    });
+    if (labs.length < 3) return;
+    const wr = wrap.getBoundingClientRect();
+    const rect = (l) => { const r = l.el.getBoundingClientRect(); return { l: r.left - wr.left, t: r.top - wr.top, r: r.right - wr.left, b: r.bottom - wr.top }; };
+    const GAP = 4;
+    const hit = (p, q) => p.l < q.r + GAP && q.l < p.r + GAP && p.t < q.b + GAP && q.t < p.b + GAP;
+    const apply = (l) => {
+      if (l.kind === "b") { l.el.style.setProperty("--bx", l.ax.toFixed(1) + "px"); l.el.style.setProperty("--by", l.ay.toFixed(1) + "px"); }
+      else { l.el.style.setProperty("--nx", l.ax.toFixed(1) + "px"); l.el.style.setProperty("--ny", l.ay.toFixed(1) + "px"); }
+    };
+    const m = 6;
+    for (let iter = 0; iter < 40; iter++) {
+      let moved = false;
+      const rs = labs.map(rect);
+      for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+        if (!hit(rs[i], rs[j])) continue;
+        // move the lower label (larger top) ... choose the one lower on screen to move? We move the upper one up to stack.
+        let up = i, lo = j;
+        if (rs[j].t < rs[i].t) { up = j; lo = i; }
+        const A = rs[up], B = rs[lo];
+        const ovX = Math.min(A.r, B.r) - Math.max(A.l, B.l) + GAP;
+        const ovY = Math.min(A.b, B.b) - Math.max(A.t, B.t) + GAP;
+        const U = labs[up];
+        // try sideways if the horizontal overlap is the smaller one and there is room
+        let done = false;
+        if (ovX < ovY * 1.2) {
+          const dir = (A.l + A.r) / 2 < (B.l + B.r) / 2 ? -1 : 1;
+          const nx = A.l + dir * ovX, nr = A.r + dir * ovX;
+          if (nx >= m && nr <= wrap.clientWidth - m) { U.ax += dir * ovX / scale; apply(U); done = true; }
+        }
+        if (!done) {   // stack upward
+          U.ay -= ovY / scale; apply(U);
+        }
+        moved = true;
+        rs[up] = rect(U);
+      }
+      if (!moved) break;
+    }
+  }
+
   function syncAvatars(list) {
     const assigned = assignSlots(list), live = new Set();
     list.forEach((b) => {
@@ -322,11 +479,11 @@
     await makeKey();
     const cached = loadCache();
     try {
-      const sp = await (await fetch("assets/spots.json?v=4")).json();
+      const sp = await (await fetch("assets/spots.json?v=5")).json();
       if (!ROOM_ORDER.every((r) => Array.isArray(sp[r]) && sp[r].length)) throw new Error("spots");
       SPOTS = sp;
     } catch (e) { $("live").textContent = "could not load the office art"; return; }
-    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg?v=4`; stage.insertBefore(i, layer); });
+    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg?v=5`; stage.insertBefore(i, layer); });
     stage.classList.add("assets"); stage.style.width = STAGE.w + "px"; stage.style.height = STAGE.h + "px";
     stage.classList.toggle("floor--night", night);
     fit();

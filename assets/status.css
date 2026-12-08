@@ -13,10 +13,10 @@
   position:absolute; width:24px; height:24px; pointer-events:none;
   background:center/contain no-repeat; transform-origin:50% 50%;
 }
-.status-light--working{ background-image:url("status-working.svg?v=4"); }
-.status-light--waiting{ background-image:url("status-waiting.svg?v=4"); }
-.status-light--error  { background-image:url("status-error.svg?v=4");   }
-.status-light--resting{ background-image:url("status-resting.svg?v=4"); }
+.status-light--working{ background-image:url("status-working.svg?v=5"); }
+.status-light--waiting{ background-image:url("status-waiting.svg?v=5"); }
+.status-light--error  { background-image:url("status-error.svg?v=5");   }
+.status-light--resting{ background-image:url("status-resting.svg?v=5"); }
 
 /* gentle pulse: working = slow cyan breathing, waiting = a little quicker so it draws the eye */
 @keyframes floor-pulse-working{
