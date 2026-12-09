@@ -23,6 +23,18 @@
 <link rel="stylesheet" href="style.css?v=6">
 <link rel="stylesheet" href="mobile.css?v=6">
 <link rel="stylesheet" href="v3.css?v=6">
+<style>
+.nav-usage{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid rgba(46,230,216,.4);border-radius:10px;background:#141c2b;color:#2ee6d8;font:600 13px/1 "Space Grotesk",ui-sans-serif,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.nav-usage:hover{border-color:#2ee6d8;box-shadow:0 0 10px rgba(46,230,216,.28)}
+#top .nav-usage{margin-left:auto}
+#chips:empty + .nav-usage{margin-left:auto}
+.nav-usage-wrap{text-align:center;margin:14px 0 0}
+#side .nav-usage{display:none;margin-bottom:10px}
+@media (min-width:900px){#side .nav-usage{display:flex}}
+</style>
+<script>
+(function(){try{var h=location.hash||"";if(/^#[A-Za-z0-9._%-]{6,200}$/.test(h))sessionStorage.setItem("floor-frag",h);}catch(e){}})();
+</script>
 </head>
 <body>
 <div id="gate" hidden>
@@ -36,6 +48,7 @@
       <button id="gateopen" type="submit">Open</button>
       <p id="gateerr" class="gateerr" role="alert" hidden>That doesn't look like your private link. Paste the full link, or just the code after the #.</p>
     </form>
+    <p class="nav-usage-wrap"><a class="nav-usage" href="usage.html">Bot Usage</a></p>
     <p class="muted">Nothing is shown here without it, and the code never leaves your device except to ask for your own channel's updates.</p>
   </div>
 </div>
@@ -43,6 +56,7 @@
   <header id="top">
     <div class="brand"><div class="logo">THE FLOOR</div><div class="sub" id="live">connecting…</div></div>
     <div id="chips"></div>
+    <a class="nav-usage" href="usage.html">Bot Usage</a>
     <button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   </header>
   <aside id="side">
@@ -56,6 +70,7 @@
     <div class="spacer"></div>
     <div class="foot">
       <button id="night" type="button" aria-pressed="false"><span class="ico">☾</span> Night mode</button>
+      <a class="nav-usage" href="usage.html">Bot Usage</a>
       <div id="sync" class="muted">connecting…</div>
     </div>
   </aside>

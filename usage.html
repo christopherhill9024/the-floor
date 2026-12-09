@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<title>Bot Usage · The Floor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="mobile.css?v=6">
+<link rel="stylesheet" href="v3.css?v=6">
+<style>
+body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a 0%,#0a0f1a 70%);color:#d4e6f3}
+.u-wrap{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+.u-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.u-back{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid rgba(46,230,216,.4);border-radius:10px;background:#141c2b;color:#2ee6d8;font:600 13px/1 var(--v3-ui);text-decoration:none;white-space:nowrap}
+.u-head h1{font:700 28px/1.1 var(--v3-ui);margin:0 0 4px;color:#d4e6f3}
+.u-head .u-sub{font:500 13px/1.3 var(--v3-mono);color:#8aa0b8;margin:0 0 16px}
+.u-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:720px){.u-grid{grid-template-columns:1fr 1fr}}
+.u-card{position:relative;background:#141c2b;border:1px solid #22314a;border-radius:14px;padding:14px 16px;box-shadow:0 0 18px rgba(46,230,216,.08);overflow:hidden}
+.u-card::before{content:"";position:absolute;left:16px;right:16px;top:-1px;height:2px;background:linear-gradient(90deg,#2ee6d8,#b45cff);border-radius:2px;box-shadow:0 0 10px rgba(46,230,216,.6)}
+.u-card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.u-card-head img{width:40px;height:40px;border-radius:10px;flex:none}
+.u-card-head h2{font:600 18px/1.2 var(--v3-ui);margin:0;color:#d4e6f3}
+.u-big{margin-left:auto;text-align:right}
+.u-big b{display:block;font:600 22px/1 var(--v3-mono);color:#2ee6d8}
+.u-big span{font:500 11px/1.4 var(--v3-ui);color:#8aa0b8;letter-spacing:.08em;text-transform:uppercase}
+.u-bar{height:6px;border-radius:3px;background:#0a0f1a;border:1px solid #22314a;overflow:hidden;margin:0 0 12px}
+.u-bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#2ee6d8,#b45cff);box-shadow:0 0 8px rgba(46,230,216,.5)}
+.u-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.u-stats div{background:#0a0f1a;border:1px solid #22314a;border-radius:10px;padding:7px 8px;min-width:0}
+.u-stats dt{font:500 11px/1.3 var(--v3-ui);color:#8aa0b8;margin:0}
+.u-stats dd{font:600 15px/1.3 var(--v3-mono);color:#d4e6f3;margin:2px 0 0;overflow-wrap:anywhere}
+.u-stats .wide{grid-column:1/-1}
+.u-open{display:block;text-align:center;font:600 14px/1 var(--v3-ui);padding:12px 14px;border-radius:10px;background:#2ee6d8;color:#0a0f1a;border:1px solid #2ee6d8;text-decoration:none;box-shadow:0 0 12px rgba(46,230,216,.35)}
+.u-open[aria-disabled=true]{opacity:.45;pointer-events:none}
+.u-note{margin-top:14px;background:#141c2b;border:1px solid #22314a;border-radius:14px;padding:14px 16px}
+.u-note h3{margin:0 0 8px}
+.u-note p{margin:0;font:400 14.5px/1.5 var(--v3-ui);color:#d4e6f3}
+.u-note.caveat{border-style:dashed}
+.u-note.caveat p{color:#8aa0b8;font-size:13.5px}
+</style>
+</head>
+<body class="usage">
+<div class="u-wrap">
+  <div class="u-top">
+    <div class="logo">THE FLOOR</div>
+    <a id="u-back" class="u-back" href="./index.html">← The Floor</a>
+  </div>
+  <header class="u-head">
+    <h1>Bot Usage</h1>
+    <p class="u-sub">Last 7 days</p>
+  </header>
+  <main class="u-grid" id="u-cards">
+    <article class="u-card" data-slug="grok-bot">
+      <div class="u-card-head"><img src="assets/avatar-grok-bot.svg?v=6" alt=""><h2>Grok Bot</h2><div class="u-big"><b>64%</b><span>usage</span></div></div>
+      <div class="u-bar" aria-hidden="true"><i style="--w:64%"></i></div>
+      <dl class="u-stats">
+        <div><dt>Tasks</dt><dd>120</dd></div>
+        <div><dt>Active hours</dt><dd>8.1 h</dd></div>
+        <div><dt>Task share</dt><dd>64%</dd></div>
+        <div><dt>Hours share</dt><dd>56%</dd></div>
+        <div class="wide"><dt>Last active (JST)</dt><dd>Dec 10 7:46 AM</dd></div>
+      </dl>
+      <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
+    </article>
+    <article class="u-card" data-slug="executive">
+      <div class="u-card-head"><img src="assets/avatar-executive.svg?v=6" alt=""><h2>Executive</h2><div class="u-big"><b>18%</b><span>usage</span></div></div>
+      <div class="u-bar" aria-hidden="true"><i style="--w:18%"></i></div>
+      <dl class="u-stats">
+        <div><dt>Tasks</dt><dd>40</dd></div>
+        <div><dt>Active hours</dt><dd>4.5 h</dd></div>
+        <div><dt>Task share</dt><dd>21%</dd></div>
+        <div><dt>Hours share</dt><dd>31%</dd></div>
+        <div class="wide"><dt>Last active (JST)</dt><dd>Dec 10 7:46 AM</dd></div>
+      </dl>
+      <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
+    </article>
+    <article class="u-card" data-slug="artist">
+      <div class="u-card-head"><img src="assets/avatar-artist.svg?v=6" alt=""><h2>Artist</h2><div class="u-big"><b>14%</b><span>usage</span></div></div>
+      <div class="u-bar" aria-hidden="true"><i style="--w:14%"></i></div>
+      <dl class="u-stats">
+        <div><dt>Tasks</dt><dd>15</dd></div>
+        <div><dt>Active hours</dt><dd>1.5 h</dd></div>
+        <div><dt>Task share</dt><dd>8%</dd></div>
+        <div><dt>Hours share</dt><dd>10%</dd></div>
+        <div class="wide"><dt>Last active (JST)</dt><dd>Dec 9 8:41 PM</dd></div>
+      </dl>
+      <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
+    </article>
+    <article class="u-card" data-slug="feasibility-bot">
+      <div class="u-card-head"><img src="assets/avatar-feasibility-bot.svg?v=6" alt=""><h2>Feasibility Bot</h2><div class="u-big"><b>3%</b><span>usage</span></div></div>
+      <div class="u-bar" aria-hidden="true"><i style="--w:3%"></i></div>
+      <dl class="u-stats">
+        <div><dt>Tasks</dt><dd>13</dd></div>
+        <div><dt>Active hours</dt><dd>0.5 h</dd></div>
+        <div><dt>Task share</dt><dd>7%</dd></div>
+        <div><dt>Hours share</dt><dd>3%</dd></div>
+        <div class="wide"><dt>Last active (JST)</dt><dd>Dec 8 7:28 PM</dd></div>
+      </dl>
+      <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
+    </article>
+  </main>
+  <section class="u-note">
+    <h3>Recommendation</h3>
+    <p>Keep routing as-is; send more go/no-go checks to Feasibility Bot before big builds. Artist costs the most per task.</p>
+  </section>
+  <section class="u-note caveat">
+    <h3>Caveats</h3>
+    <p>Coverage window is Dec 2–9 UTC; hours are estimated from message timestamps; Grok Bot's count covers only its main chat.</p>
+  </section>
+</div>
+<script>
+(function () {
+  var ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
+  var AGENT_WEB = "https://cursor.com/grok-bot/link/v1/agent?id=";
+  // bot links from assets/bot-chats.json (same format as the main page's bot cards)
+  fetch("assets/bot-chats.json?v=6").then(function (r) { return r.json(); }).then(function (links) {
+    document.querySelectorAll(".u-card[data-slug]").forEach(function (card) {
+      var id = String((links && links[card.dataset.slug]) || "").trim();
+      var a = card.querySelector(".u-open");
+      if (!a || !ID_RE.test(id)) return;
+      a.href = AGENT_WEB + encodeURIComponent(id);
+      a.removeAttribute("aria-disabled");
+    });
+  }).catch(function () {});
+
+  // back link: carry the main page's #fragment from this tab's session, or from the referrer; never hardcoded
+  var back = document.getElementById("u-back"), h = "";
+  try { h = sessionStorage.getItem("floor-frag") || ""; } catch (e) {}
+  if (!h && document.referrer) { var i = document.referrer.indexOf("#"); if (i >= 0) h = document.referrer.slice(i); }
+  if (/^#[A-Za-z0-9._-]{6,200}$/.test(h)) back.href = "./" + h;
+})();
+</script>
+</body>
+</html>
