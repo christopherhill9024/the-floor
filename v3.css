@@ -59,6 +59,21 @@ h3::before{content:"";width:12px;height:1px;background:#2ee6d8;box-shadow:0 0 6p
 #botlist li.glow{border-color:rgba(255,179,71,.5);border-left-color:#ffb347;background:rgba(255,179,71,.08);box-shadow:0 0 12px rgba(255,179,71,.15)}
 #botlist li.glow .bs{color:#ffb347}
 #botlist li.error{border-left-color:#ff5c7a} #botlist li.error .bs{color:#ff5c7a}
+#botlist li[data-slug]{cursor:pointer}
+#botlist li.picked{border-color:rgba(46,230,216,.45);border-left-color:#2ee6d8;background:rgba(46,230,216,.1)}
+.av.asset{cursor:pointer}
+.av.asset.picked .avatar{filter:drop-shadow(0 0 10px #2ee6d8) drop-shadow(0 0 22px rgba(46,230,216,.55))}
+#botcard{margin:0 12px 10px;padding:14px 16px;border:1px solid #22314a;border-radius:14px;background:#141c2b;color:#d4e6f3;box-shadow:0 0 18px rgba(46,230,216,.08)}
+#botcard-close{color:#8aa0b8}
+#botcard-name{color:#d4e6f3}
+#botcard-meta{color:#8aa0b8}
+.botcard-state{color:#8aa0b8}
+.botcard-state.glow{color:#ffb347} .botcard-state.error{color:#ff5c7a}
+.botcard-task{color:#d4e6f3}
+.botcard-open{background:#2ee6d8;color:#0a0f1a;border:1px solid #2ee6d8;box-shadow:0 0 12px rgba(46,230,216,.35)}
+.botcard-link summary{color:#8aa0b8}
+.botcard-link input{background:#0a0f1a;border-color:#22314a;color:#d4e6f3}
+.botcard-link button{background:#0a0f1a;border-color:#22314a;color:#2ee6d8}
 #night{font:500 14px/1.2 var(--v3-ui);border:1px solid rgba(46,230,216,.4);background:#0a0f1a;color:#d4e6f3;border-radius:10px;padding:11px 12px}
 #night:hover{border-color:#2ee6d8;box-shadow:var(--v3-glow)}
 #night .ico{color:#2ee6d8}

@@ -193,3 +193,27 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .av.asset.s-waiting.glow .bubble{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,134,42,.4),0 0 26px rgba(232,134,42,.7)}
 .av.asset.s-error .bubble{border-style:solid}
 .av.asset.s-unknown .bubble{border-style:dashed}
+/* bot pick + Grok Bot card (wrapper is 0×0; ::after is the tap target over the art) */
+.av.asset{cursor:pointer;touch-action:manipulation}
+.av.asset::after{content:"";position:absolute;left:-64px;top:-118px;width:128px;height:128px;border-radius:50%}
+.av.asset:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+.av.asset.picked .avatar{filter:drop-shadow(0 0 8px var(--sage)) drop-shadow(0 0 16px color-mix(in srgb,var(--sage) 60%,transparent))}
+#botlist li[data-slug]{cursor:pointer}
+#botlist li.picked{border-left-color:var(--sage)!important;background:color-mix(in srgb,var(--sage) 12%,transparent)}
+#botcard{margin:0 18px 12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.botcard-head{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;position:relative}
+#botcard-close{position:absolute;top:0;right:0;font:inherit;font-size:22px;line-height:1;border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 6px}
+.botcard-av{width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--bg)}
+.botcard-av img{width:100%;height:100%;object-fit:contain}
+#botcard-name{margin:0;font-size:17px}
+#botcard-meta{margin:2px 0 0;font-size:12px}
+.botcard-state{margin:6px 0 0;font:600 11px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.botcard-state.glow{color:var(--orange)} .botcard-state.error{color:var(--err)}
+.botcard-task{margin:12px 0;font-size:14px;line-height:1.45}
+.botcard-open{display:block;text-align:center;font:600 14px/1 ui-sans-serif,system-ui,sans-serif;padding:11px 14px;border-radius:10px;background:var(--sage);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.botcard-open:hover{filter:brightness(1.05)}
+.botcard-link{margin-top:12px;font-size:12.5px}
+.botcard-link summary{cursor:pointer;color:var(--muted);font-weight:600}
+.botcard-link form{display:flex;gap:8px;margin-top:8px}
+.botcard-link input{flex:1;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.botcard-link button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}

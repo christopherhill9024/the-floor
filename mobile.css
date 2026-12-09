@@ -23,7 +23,11 @@ body.drawer #side{transform:none}
 .side-brand{margin-bottom:4px}
 main{display:block}
 #stagewrap{flex:none;width:100%}
+#botcard{margin:8px 12px 0;padding:12px 14px}
+#botcard-name{font-size:16px}
+.botcard-open{padding:12px 14px;font-size:15px}
 #log{height:auto;max-height:none;overflow:visible;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+body.bot-open #log{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #events{overflow:visible}
 #events li{grid-template-columns:62px 1fr;gap:1px 8px;padding:5px 0}
 #events .tm{grid-row:1/3}

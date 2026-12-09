@@ -14,6 +14,8 @@
   const STAGE = { w: 1920, h: 1080 };
   const DOOR = [960, 1010], AISLE = [960, 630];
   const SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+  const AGENT_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
+  const AGENT_WEB = "https://cursor.com/grok-bot/link/v1/agent?id=";
 
   // ---- topic: fragment only -------------------------------------------------
   let topic = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
@@ -58,7 +60,137 @@
   }
   $("night").onclick = () => { night = !night; localStorage.setItem("floor-night", night ? "1" : "0"); applyTheme(); };
   $("menu").onclick = () => { const o = document.body.classList.toggle("drawer"); $("menu").setAttribute("aria-expanded", o); };
-  $("stagewrap").addEventListener("click", () => { document.body.classList.remove("drawer"); $("menu").setAttribute("aria-expanded", false); });
+  $("stagewrap").addEventListener("click", (e) => {
+    if (!e.target.closest(".av")) closeBotCard();
+    document.body.classList.remove("drawer"); $("menu").setAttribute("aria-expanded", false);
+  });
+
+  // ---- open bots in Grok Bot (grokbot://agent/…, web handoff on phones) ----------
+  let agentMap = Object.fromEntries(ROSTER.map(([slug]) => [slug, ""]));
+  let agentMapKey = null;
+  let selectedSlug = null;
+
+  function parseAgentId(raw) {
+    let v = String(raw || "").trim();
+    if (!v) return "";
+    if (AGENT_ID_RE.test(v)) return v;
+    const hash = v.lastIndexOf("#");
+    if (hash >= 0) v = v.slice(hash + 1).trim();
+    if (AGENT_ID_RE.test(v)) return v;
+    try {
+      const u = new URL(v.includes("://") ? v : `https://${v}`);
+      if (u.protocol === "grokbot:") {
+        const fromQ = u.searchParams.get("id");
+        if (fromQ && AGENT_ID_RE.test(fromQ)) return fromQ;
+        const tail = u.pathname.split("/").filter(Boolean).pop() || "";
+        return AGENT_ID_RE.test(tail) ? tail : "";
+      }
+      const host = u.hostname.replace(/^www\./, "");
+      if (u.protocol !== "https:" || host !== "x.ai") return "";
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (parts[0] === "bot" && parts[1] === "agent" && AGENT_ID_RE.test(parts[2] || "")) return parts[2];
+      if (parts[0] === "bot" && parts[1] && parts[1] !== "plugin" && parts[1] !== "agent" && AGENT_ID_RE.test(parts[1])) return parts[1];
+    } catch (e) {}
+    return "";
+  }
+  function agentId(slug) {
+    const fromMsg = bots.get(slug)?.agent_id;
+    if (fromMsg) return fromMsg;
+    return agentMap[slug] || "";
+  }
+  function saveAgentMap() {
+    if (!agentMapKey) return;
+    try { localStorage.setItem(agentMapKey, JSON.stringify(agentMap)); } catch (e) {}
+  }
+  function loadAgentMap() {
+    if (!agentMapKey) return;
+    try {
+      const o = JSON.parse(localStorage.getItem(agentMapKey) || "null");
+      if (o && typeof o === "object") ROSTER.forEach(([slug]) => { if (typeof o[slug] === "string" && AGENT_ID_RE.test(o[slug])) agentMap[slug] = o[slug]; });
+    } catch (e) {}
+  }
+  function setAgentId(slug, id) {
+    if (!ROSTER.some(([s]) => s === slug) || !AGENT_ID_RE.test(id)) return false;
+    agentMap[slug] = id;
+    saveAgentMap();
+    const b = bots.get(slug);
+    if (b) b.agent_id = id;
+    return true;
+  }
+  function agentAppUrl(id) { return `grokbot://agent/${encodeURIComponent(id)}`; }
+  function agentWebUrl(id) { return AGENT_WEB + encodeURIComponent(id); }
+  function openInGrokBot(id) {
+    if (!AGENT_ID_RE.test(id)) return;
+    const web = agentWebUrl(id);
+    if (phone()) { location.href = web; return; }
+    let fell = false;
+    const fallback = () => { if (fell) return; fell = true; location.href = web; };
+    const t = setTimeout(fallback, 900);
+    const done = () => { clearTimeout(t); };
+    window.addEventListener("blur", done, { once: true });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") done(); }, { once: true });
+    location.href = agentAppUrl(id);
+  }
+
+  const botcard = $("botcard"), botcardOpen = $("botcard-open"), botcardForm = $("botcard-form"), botcardIdInp = $("botcard-id"), botcardLinkErr = $("botcard-link-err");
+  function viewForSlug(slug) {
+    const b = bots.get(slug);
+    return b ? view_(b, Date.now()) : null;
+  }
+  function renderBotCard() {
+    if (!selectedSlug || !botcard) return;
+    const b = viewForSlug(selectedSlug);
+    if (!b) { closeBotCard(); return; }
+    const id = agentId(selectedSlug);
+    $("botcard-name").textContent = b.name;
+    $("botcard-meta").textContent = ROOM_LABEL[b.room];
+    $("botcard-state").textContent = b.nosignal ? "no signal yet" : b.state === "waiting"
+      ? `waiting${b.waiting_on ? " on " + b.waiting_on : ""}`
+      : b.effective === "stale" ? `stale · ${fmtAge(b.age_s)} ago` : b.effective;
+    $("botcard-state").className = "botcard-state" + (b.glow ? " glow" : "") + (b.state === "error" ? " error" : "");
+    $("botcard-task").textContent = b.task || (b.nosignal ? "No status from this bot yet." : "…");
+    $("botcard-av").innerHTML = `<img src="assets/avatar-${KNOWN_AVATARS.has(selectedSlug) ? selectedSlug : "template"}${b.effective === "stale" || b.effective === "unknown" ? "-stale" : ""}.svg?v=6" alt="">`;
+    const waitingYou = b.state === "waiting" && (b.glow || b.waiting_on === "christopher");
+    if (id) {
+      botcardOpen.hidden = false;
+      botcardOpen.textContent = waitingYou ? "Answer in Grok Bot" : "Open in Grok Bot";
+      botcardOpen.href = agentWebUrl(id);
+      botcardOpen.onclick = (e) => { e.preventDefault(); openInGrokBot(id); };
+    } else {
+      botcardOpen.hidden = true;
+      botcardOpen.onclick = null;
+    }
+    if (botcardIdInp) botcardIdInp.value = id || "";
+    if (botcardLinkErr) botcardLinkErr.hidden = true;
+    botcard.hidden = false;
+    document.body.classList.add("bot-open");
+    avatars.forEach((a, slug) => { a.el.classList.toggle("picked", slug === selectedSlug); a.el.setAttribute("aria-pressed", slug === selectedSlug ? "true" : "false"); });
+    $("botlist")?.querySelectorAll("li[data-slug]").forEach((li) => { li.classList.toggle("picked", li.dataset.slug === selectedSlug); });
+  }
+  function selectBot(slug) {
+    if (!ROSTER.some(([s]) => s === slug)) return;
+    selectedSlug = selectedSlug === slug ? null : slug;
+    if (selectedSlug) renderBotCard();
+    else closeBotCard();
+  }
+  function closeBotCard() {
+    selectedSlug = null;
+    if (botcard) botcard.hidden = true;
+    document.body.classList.remove("bot-open");
+    avatars.forEach((a) => { a.el.classList.remove("picked"); a.el.setAttribute("aria-pressed", "false"); });
+    $("botlist")?.querySelectorAll("li.picked").forEach((li) => li.classList.remove("picked"));
+  }
+  $("botcard-close")?.addEventListener("click", closeBotCard);
+  botcardForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = parseAgentId(botcardIdInp.value);
+    if (!selectedSlug || !id) { if (botcardLinkErr) botcardLinkErr.hidden = false; return; }
+    setAgentId(selectedSlug, id);
+    if (botcardLinkErr) botcardLinkErr.hidden = true;
+    botcardIdInp.value = id;
+    renderBotCard();
+  });
+  botcardIdInp?.addEventListener("input", () => { if (botcardLinkErr) botcardLinkErr.hidden = true; });
 
   // ---- stage scaling: ONE transform scales the whole stage (+ phone zoom/pan) -------------------------
   const wide = () => matchMedia("(min-width: 900px)").matches;
@@ -67,7 +199,7 @@
   const ART_H = 77;               // visible avatar art height in stage units (avatar box is 128)
   const PHONE_AVATAR_PX = 42;     // phones: avatars should read at least ~40px
   let scale = 1, inv = 1;
-  let fitScale = 1, zoom = 1, panX = 0, panY = 0, tx = 0, ty = 0, phoneInit = false;
+  let fitScale = 1, zoom = 1, panX = 0, panY = 0, tx = 0, ty = 0, phoneInit = false, suppressTap = false;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function maxZoom() { return phone() ? 3 : 1; }
   function clampPan() {
@@ -145,7 +277,15 @@
       }
       if (panning) { panX = spx + dx; applyTransform(); if (e.cancelable) e.preventDefault(); }
     }, { passive: false });
-    const end = (e) => { if (e.touches.length < 2) pd = 0; if (e.touches.length === 0) { panning = false; clampBubbles(); } };
+    const end = (e) => {
+      if (e.touches.length < 2) pd = 0;
+      if (e.touches.length === 0) {
+        if (panning) suppressTap = true;
+        panning = false;
+        clampBubbles();
+        setTimeout(() => { suppressTap = false; }, 80);
+      }
+    };
     wrap.addEventListener("touchend", end, { passive: true }); wrap.addEventListener("touchcancel", end, { passive: true });
     wrap.addEventListener("wheel", (e) => {
       if (!e.ctrlKey || !phone()) return;
@@ -170,7 +310,7 @@
   let events = [];             // newest first, {t,slug,name,room,state,task,waiting_on,k}
   const evKeys = new Set();
   let lastId = null, cacheKey = null, first = true, rendered = false, dirty = false;
-  ROSTER.forEach(([slug, name]) => bots.set(slug, { slug, name, room: "desk", state: null, task: "", waiting_on: null, _u: 0, _s: 0 }));
+  ROSTER.forEach(([slug, name]) => bots.set(slug, { slug, name, room: "desk", state: null, task: "", waiting_on: null, agent_id: null, _u: 0, _s: 0 }));
 
   const ts = (v) => { const t = typeof v === "string" ? Date.parse(v) : NaN; return Number.isFinite(t) ? t : null; };
   // accept only v==1 objects with a usable slug; everything else (e.g. {"test":1}) is ignored
@@ -179,9 +319,11 @@
     if (!o || typeof o !== "object" || o.v !== 1 || typeof o.slug !== "string" || !SLUG_RE.test(o.slug)) return null;
     if (!ROOM_ORDER.includes(o.room) || !STATES.includes(o.state)) return null;
     const u = ts(o.updated); if (u === null) return null;
+    const agent_id = typeof o.agent_id === "string" && AGENT_ID_RE.test(o.agent_id) ? o.agent_id
+      : typeof o.bot_id === "string" && AGENT_ID_RE.test(o.bot_id) ? o.bot_id : null;
     return { slug: o.slug, name: (typeof o.name === "string" && o.name.trim() ? o.name : o.slug).slice(0, 40), room: o.room, state: o.state,
       task: typeof o.task === "string" ? o.task.slice(0, 120) : "", waiting_on: typeof o.waiting_on === "string" && o.waiting_on.trim() ? o.waiting_on.slice(0, 40) : null,
-      _u: u, _s: ts(o.since) ?? u };
+      agent_id, _u: u, _s: ts(o.since) ?? u };
   }
   function apply(rec) {
     const k = [rec.slug, rec._u, rec.state, rec.task].join("|");
@@ -192,7 +334,11 @@
       if (events.length > MAX_EVENTS) events.length = MAX_EVENTS;
     }
     const cur = bots.get(rec.slug);
-    if (!cur || rec._u >= cur._u) bots.set(rec.slug, rec);
+    if (!cur || rec._u >= cur._u) {
+      if (cur && !rec.agent_id && cur.agent_id) rec.agent_id = cur.agent_id;
+      else if (rec.agent_id) setAgentId(rec.slug, rec.agent_id);
+      bots.set(rec.slug, rec);
+    }
     dirty = true;
   }
   function handleNtfy(raw) {
@@ -208,6 +354,8 @@
     try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("floor:" + topic)); h = Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32); }
     catch (e) { h = "f" + fnv("floor:" + topic).toString(16); }
     cacheKey = "floor:v1:" + h;
+    agentMapKey = "floor:agents:v1:" + h;
+    loadAgentMap();
   }
   function loadCache() {
     try {
@@ -287,7 +435,7 @@
   const LIGHT = (b) => b.effective === "stale" || b.effective === "unknown" ? "working" : b.state === "waiting" ? (b.glow ? "waiting" : "working") : b.state;
   function setAvatarImg(img, slug, stale) {
     const base = KNOWN_AVATARS.has(slug) ? slug : "template";
-    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=5`;
+    const want = `assets/avatar-${base}${stale ? "-stale" : ""}.svg?v=6`;
     if (img.dataset.want !== want) { img.dataset.want = want; img.src = want; }
   }
   function updateAvatar(a, b) {
@@ -308,7 +456,13 @@
   function makeAvatar(slug) {
     const el = document.createElement("div");
     el.className = "av asset"; el.dataset.slug = slug;
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-pressed", "false");
     el.innerHTML = `<div class="bubble"></div><div class="gl"></div><img class="avatar" alt="" draggable="false"><span class="status-light"></span><div class="nm"></div>`;
+    const activate = (e) => { e.stopPropagation(); if (suppressTap) return; selectBot(slug); };
+    el.addEventListener("click", activate);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(e); } });
     layer.appendChild(el);
     return { el, room: null, slot: -1 };
   }
@@ -417,8 +571,17 @@
       let sub = b.nosignal ? "no signal yet" : b.effective + " · " + ROOM_LABEL[b.room].toLowerCase();
       if (b.state === "waiting") sub = `waiting${b.waiting_on ? " on " + b.waiting_on : ""} · ${fmtAge(b.since_age_s)}`;
       else if (b.effective === "stale" || b.effective === "unknown") sub += b.nosignal ? "" : ` · ${fmtAge(b.age_s)}`;
-      return `<li class="${b.glow ? "glow " : ""}${b.state === "error" ? "error" : ""}"><span class="bn">${esc(b.name)}</span><span class="us" title="no real usage source yet">usage n/a</span><span class="bs">${esc(sub)}</span></li>`;
+      const linked = agentId(b.slug) ? " linked" : "";
+      return `<li data-slug="${esc(b.slug)}" class="${b.glow ? "glow " : ""}${b.state === "error" ? "error" : ""}${linked}"><span class="bn">${esc(b.name)}</span><span class="us" title="no real usage source yet">usage n/a</span><span class="bs">${esc(sub)}</span></li>`;
     }).join("");
+    $("botlist").querySelectorAll("li[data-slug]").forEach((li) => {
+      li.setAttribute("role", "button");
+      li.setAttribute("tabindex", "0");
+      const slug = li.dataset.slug;
+      const activate = (e) => { e.stopPropagation(); selectBot(slug); document.body.classList.remove("drawer"); $("menu").setAttribute("aria-expanded", false); };
+      li.onclick = activate;
+      li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(e); } };
+    });
     document.body.classList.toggle("has-glow", glowN > 0);
   }
   function renderEvents() {
@@ -431,6 +594,7 @@
     const now = Date.now();
     const list = Array.from(bots.values()).map((b) => view_(b, now)).sort((a, b) => a.slug.localeCompare(b.slug));
     syncAvatars(list); renderSide(list); renderEvents();
+    if (selectedSlug) renderBotCard();
     rendered = true; document.body.dataset.ready = "1";
     if (dirty) { saveCache(); dirty = false; }
   }
@@ -479,11 +643,15 @@
     await makeKey();
     const cached = loadCache();
     try {
-      const sp = await (await fetch("assets/spots.json?v=5")).json();
+      try {
+        const links = await (await fetch("assets/bot-chats.json?v=6")).json();
+        if (links && typeof links === "object") ROSTER.forEach(([slug]) => { const id = parseAgentId(links[slug] || ""); if (id && !agentMap[slug]) agentMap[slug] = id; });
+      } catch (e) {}
+      const sp = await (await fetch("assets/spots.json?v=6")).json();
       if (!ROOM_ORDER.every((r) => Array.isArray(sp[r]) && sp[r].length)) throw new Error("spots");
       SPOTS = sp;
     } catch (e) { $("live").textContent = "could not load the office art"; return; }
-    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg?v=5`; stage.insertBefore(i, layer); });
+    ["day", "night"].forEach((m) => { const i = document.createElement("img"); i.id = "floor-" + m; i.className = "floorimg"; i.alt = ""; i.src = `assets/floor-${m}.svg?v=6`; stage.insertBefore(i, layer); });
     stage.classList.add("assets"); stage.style.width = STAGE.w + "px"; stage.style.height = STAGE.h + "px";
     stage.classList.toggle("floor--night", night);
     fit();
