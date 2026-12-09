@@ -21,6 +21,18 @@
   let topic = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
   if (!/^[A-Za-z0-9._-]{6,200}$/.test(topic)) topic = "";
   const TOPIC_RE = /^[A-Za-z0-9._-]{6,200}$/;
+  // remember a valid topic on this device so a later load without the #fragment still opens the live view
+  const TOPIC_KEY = "floor-topic";
+  if (topic) {
+    try { localStorage.setItem(TOPIC_KEY, topic); } catch (e) {}
+  } else if (!(location.hash || "").replace(/^#/, "").trim()) {
+    let saved = "";
+    try { saved = (localStorage.getItem(TOPIC_KEY) || "").trim(); } catch (e) {}
+    if (TOPIC_RE.test(saved)) {
+      topic = saved;
+      try { history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(topic)); } catch (e) {}
+    }
+  }
   if (!topic) {
     $("gate").hidden = false; document.title = "The Floor";
     // gate form: accepts the full private link or just the fragment. The value only ever goes into location.hash;

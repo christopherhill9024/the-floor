@@ -13,27 +13,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="manifest" href="manifest.json?v=6">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=6">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
-<link rel="stylesheet" href="assets/status.css?v=6">
-<link rel="stylesheet" href="assets/speech-bubble.css?v=6">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="mobile.css?v=6">
-<link rel="stylesheet" href="v3.css?v=6">
+<link rel="manifest" href="manifest.json?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=8">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
+<link rel="stylesheet" href="assets/status.css?v=7">
+<link rel="stylesheet" href="assets/speech-bubble.css?v=7">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="mobile.css?v=7">
+<link rel="stylesheet" href="v3.css?v=7">
 <style>
 .nav-usage{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid rgba(46,230,216,.4);border-radius:10px;background:#141c2b;color:#2ee6d8;font:600 13px/1 "Space Grotesk",ui-sans-serif,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .nav-usage:hover{border-color:#2ee6d8;box-shadow:0 0 10px rgba(46,230,216,.28)}
 #top .nav-usage{margin-left:auto}
 #chips:empty + .nav-usage{margin-left:auto}
 .nav-usage-wrap{text-align:center;margin:14px 0 0}
-#side .nav-usage{display:none;margin-bottom:10px}
+#side .nav-usage{display:none;margin:12px 0 0}
 @media (min-width:900px){#side .nav-usage{display:flex}}
 </style>
 <script>
-(function(){try{var h=location.hash||"";if(/^#[A-Za-z0-9._%-]{6,200}$/.test(h))sessionStorage.setItem("floor-frag",h);}catch(e){}})();
+(function(){
+  var RE=/^[A-Za-z0-9._-]{6,200}$/;
+  function frag(){
+    var t="";try{t=decodeURIComponent((location.hash||"").replace(/^#/,"")).trim();}catch(e){}
+    if(!RE.test(t)){try{t=(localStorage.getItem("floor-topic")||"").trim();}catch(e){}}
+    return RE.test(t)?"#"+encodeURIComponent(t):"";
+  }
+  function apply(){var h=frag();document.querySelectorAll("a.nav-usage").forEach(function(a){a.setAttribute("href","usage.html"+h);});}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+  window.addEventListener("hashchange",apply);
+})();
 </script>
 </head>
 <body>
@@ -61,6 +71,7 @@
   </header>
   <aside id="side">
     <div class="brand side-brand"><div class="logo">THE FLOOR</div><div class="sub">live office</div></div>
+    <a class="nav-usage side-nav-usage" href="usage.html">Bot Usage</a>
     <h3>Rooms</h3>
     <ul id="rooms"></ul>
     <h3>Status</h3>
@@ -70,7 +81,6 @@
     <div class="spacer"></div>
     <div class="foot">
       <button id="night" type="button" aria-pressed="false"><span class="ico">☾</span> Night mode</button>
-      <a class="nav-usage" href="usage.html">Bot Usage</a>
       <div id="sync" class="muted">connecting…</div>
     </div>
   </aside>
@@ -101,6 +111,6 @@
     <section id="log"><h3>Activity</h3><ol id="events"></ol></section>
   </main>
 </div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

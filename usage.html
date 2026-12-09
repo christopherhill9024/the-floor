@@ -6,13 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1a">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=6">
+<link rel="manifest" href="manifest.json?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=8">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="mobile.css?v=6">
-<link rel="stylesheet" href="v3.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="mobile.css?v=7">
+<link rel="stylesheet" href="v3.css?v=7">
 <style>
 body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a 0%,#0a0f1a 70%);color:#d4e6f3}
 .u-wrap{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
@@ -58,7 +61,7 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
   </header>
   <main class="u-grid" id="u-cards">
     <article class="u-card" data-slug="grok-bot">
-      <div class="u-card-head"><img src="assets/avatar-grok-bot.svg?v=6" alt=""><h2>Grok Bot</h2><div class="u-big"><b>64%</b><span>usage</span></div></div>
+      <div class="u-card-head"><img src="assets/avatar-grok-bot.svg?v=7" alt=""><h2>Grok Bot</h2><div class="u-big"><b>64%</b><span>usage</span></div></div>
       <div class="u-bar" aria-hidden="true"><i style="--w:64%"></i></div>
       <dl class="u-stats">
         <div><dt>Tasks</dt><dd>120</dd></div>
@@ -70,7 +73,7 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
       <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
     </article>
     <article class="u-card" data-slug="executive">
-      <div class="u-card-head"><img src="assets/avatar-executive.svg?v=6" alt=""><h2>Executive</h2><div class="u-big"><b>18%</b><span>usage</span></div></div>
+      <div class="u-card-head"><img src="assets/avatar-executive.svg?v=7" alt=""><h2>Executive</h2><div class="u-big"><b>18%</b><span>usage</span></div></div>
       <div class="u-bar" aria-hidden="true"><i style="--w:18%"></i></div>
       <dl class="u-stats">
         <div><dt>Tasks</dt><dd>40</dd></div>
@@ -82,7 +85,7 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
       <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
     </article>
     <article class="u-card" data-slug="artist">
-      <div class="u-card-head"><img src="assets/avatar-artist.svg?v=6" alt=""><h2>Artist</h2><div class="u-big"><b>14%</b><span>usage</span></div></div>
+      <div class="u-card-head"><img src="assets/avatar-artist.svg?v=7" alt=""><h2>Artist</h2><div class="u-big"><b>14%</b><span>usage</span></div></div>
       <div class="u-bar" aria-hidden="true"><i style="--w:14%"></i></div>
       <dl class="u-stats">
         <div><dt>Tasks</dt><dd>15</dd></div>
@@ -94,7 +97,7 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
       <a class="u-open" href="#" aria-disabled="true">Open in Grok Bot</a>
     </article>
     <article class="u-card" data-slug="feasibility-bot">
-      <div class="u-card-head"><img src="assets/avatar-feasibility-bot.svg?v=6" alt=""><h2>Feasibility Bot</h2><div class="u-big"><b>3%</b><span>usage</span></div></div>
+      <div class="u-card-head"><img src="assets/avatar-feasibility-bot.svg?v=7" alt=""><h2>Feasibility Bot</h2><div class="u-big"><b>3%</b><span>usage</span></div></div>
       <div class="u-bar" aria-hidden="true"><i style="--w:3%"></i></div>
       <dl class="u-stats">
         <div><dt>Tasks</dt><dd>13</dd></div>
@@ -120,7 +123,7 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
   var ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
   var AGENT_WEB = "https://cursor.com/grok-bot/link/v1/agent?id=";
   // bot links from assets/bot-chats.json (same format as the main page's bot cards)
-  fetch("assets/bot-chats.json?v=6").then(function (r) { return r.json(); }).then(function (links) {
+  fetch("assets/bot-chats.json?v=7").then(function (r) { return r.json(); }).then(function (links) {
     document.querySelectorAll(".u-card[data-slug]").forEach(function (card) {
       var id = String((links && links[card.dataset.slug]) || "").trim();
       var a = card.querySelector(".u-open");
@@ -130,11 +133,14 @@ body.usage{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12203a
     });
   }).catch(function () {});
 
-  // back link: carry the main page's #fragment from this tab's session, or from the referrer; never hardcoded
-  var back = document.getElementById("u-back"), h = "";
-  try { h = sessionStorage.getItem("floor-frag") || ""; } catch (e) {}
-  if (!h && document.referrer) { var i = document.referrer.indexOf("#"); if (i >= 0) h = document.referrer.slice(i); }
-  if (/^#[A-Za-z0-9._-]{6,200}$/.test(h)) back.href = "./" + h;
+  // back link + this page's own URL: keep the #fragment (from the URL, else the topic saved by the main page)
+  var back = document.getElementById("u-back");
+  var RE = /^[A-Za-z0-9._-]{6,200}$/, t = "";
+  try { t = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim(); } catch (e) {}
+  if (!RE.test(t)) { try { t = (localStorage.getItem("floor-topic") || "").trim(); } catch (e) {} }
+  var h = RE.test(t) ? "#" + encodeURIComponent(t) : "";
+  back.href = "./index.html" + h;
+  if (h && location.hash !== h) { try { history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {} }
 })();
 </script>
 </body>
